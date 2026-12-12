@@ -1,0 +1,49 @@
+{
+  "name": "mirsad",
+  "version": "1.0.0",
+  "description": "Read-only web security auditor. Every finding explained in Arabic, with the exact fix for your stack.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Ahmed Karam Abdel-Fadil Al Mansouri",
+  "homepage": "https://github.com/engineerahmedmansouri-cell/mirsad#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/engineerahmedmansouri-cell/mirsad.git"
+  },
+  "bugs": {
+    "url": "https://github.com/engineerahmedmansouri-cell/mirsad/issues"
+  },
+  "keywords": [
+    "security",
+    "scanner",
+    "headers",
+    "csp",
+    "tls",
+    "arabic",
+    "report",
+    "pentest",
+    "defensive"
+  ],
+  "bin": {
+    "mirsad": "bin/mirsad.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "web",
+    "docs",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "test": "node --test",
+    "scan": "node bin/mirsad.js scan",
+    "build:web": "node scripts/build-web.mjs",
+    "lint": "node scripts/check-syntax.mjs"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}

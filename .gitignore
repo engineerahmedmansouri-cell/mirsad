@@ -1,0 +1,7 @@
+node_modules/
+dist/
+mirsad-report-*.html
+mirsad-report-*.json
+*.log
+.DS_Store
+docs/sample-report.html
