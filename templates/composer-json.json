@@ -1,0 +1,20 @@
+{
+  "id": "template.composer-json",
+  "title": "ملف composer.json مكشوف",
+  "category": "paths",
+  "severity": "low",
+  "request": { "method": "GET", "path": "/composer.json", "maxBytes": 131072 },
+  "match": {
+    "status": [200],
+    "bodyContains": ["\"require\"", "composer"],
+    "bodyNotContains": ["<html"]
+  },
+  "explain": "ملف composer.json بيوصلك للمتصفح، وفيه كل حزم PHP وإصداراتها ومسار المشروع.",
+  "risk": "إصدارات دقيقة لمكتبات PHP بتخلي البحث عن ثغرة معروفة مسألة دقايق.",
+  "fix": {
+    "nginx": "location = /composer.json {\n  deny all;\n  return 404;\n}",
+    "apache": "<Files \"composer.json\">\n  Require all denied\n</Files>"
+  },
+  "verify": "curl -s -o /dev/null -w \"%{http_code}\" https://example.com/composer.json لازم يطلع 404.",
+  "references": ["https://getcomposer.org/doc/04-schema.md"]
+}

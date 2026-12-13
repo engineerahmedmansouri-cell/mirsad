@@ -1,0 +1,20 @@
+{
+  "id": "template.docker-compose",
+  "title": "ملف docker-compose مكشوف",
+  "category": "paths",
+  "severity": "high",
+  "request": { "method": "GET", "path": "/docker-compose.yml", "maxBytes": 65536 },
+  "match": {
+    "status": [200],
+    "bodyContains": ["services:"],
+    "bodyNotContains": ["<html"]
+  },
+  "explain": "ملف docker-compose.yml متاح. الملف ده بيوصف كل الخدمات: قاعدة البيانات، الكاش، البريد، والمنافذ الداخلية.",
+  "risk": "أسماء الخدمات والمنافذ وكلمات المرور الافتراضية بتبان فيه، وده بيفتح مسار مباشر لقاعدة البيانات.",
+  "fix": {
+    "nginx": "location ~ /docker-compose\\.ya?ml$ {\n  deny all;\n  return 404;\n}",
+    "app": "امسح الملف من مجلد النشر فوراً، وراجع كل كلمة مرور مكتوبة فيه واعتبرها مسروبة."
+  },
+  "verify": "curl -s -o /dev/null -w \"%{http_code}\" https://example.com/docker-compose.yml لازم يطلع 404، وكل كلمة مرور فيه اتغيّرت.",
+  "references": ["https://docs.docker.com/compose/compose-file/"]
+}

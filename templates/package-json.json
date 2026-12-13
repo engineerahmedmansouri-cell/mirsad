@@ -1,0 +1,21 @@
+{
+  "id": "template.package-json",
+  "title": "ملف package.json مكشوف",
+  "category": "paths",
+  "severity": "low",
+  "request": { "method": "GET", "path": "/package.json", "maxBytes": 131072 },
+  "match": {
+    "status": [200],
+    "contentTypeContains": ["json", "text"],
+    "bodyContains": ["\"dependencies\"", "\"name\""],
+    "bodyNotContains": ["<html"]
+  },
+  "explain": "ملف package.json بيوصلك للمتصفح. الملف ده مش سري بنفسه، لكنه بيعرض كل المكتبات وإصداراتها بالظبط، وأحياناً أوامر التشغيل ومسارات المشروع.",
+  "risk": "قايمة إصدارات دقيقة = بحث أسرع عن مكتبة فيها ثغرة معروفة. ده بيوفر على المهاجم نص الشغل.",
+  "fix": {
+    "nginx": "location = /package.json {\n  deny all;\n  return 404;\n}",
+    "app": "في إعدادات البناء، اتأكد إن package.json مش بيتنسخ لمجلد النشر. في Vite: publicDir مش بيشمل الملف. في Next.js: مش بيتنشر افتراضياً."
+  },
+  "verify": "curl -s -o /dev/null -w \"%{http_code}\" https://example.com/package.json لازم يطلع 404.",
+  "references": ["https://docs.npmjs.com/cli/configuring-npm/package-json"]
+}

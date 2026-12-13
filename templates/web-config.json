@@ -1,0 +1,20 @@
+{
+  "id": "template.web-config",
+  "title": "ملف web.config مكشوف",
+  "category": "paths",
+  "severity": "medium",
+  "request": { "method": "GET", "path": "/web.config", "maxBytes": 65536 },
+  "match": {
+    "status": [200],
+    "bodyContains": ["<configuration", "system.web"],
+    "bodyNotContains": ["<html"]
+  },
+  "explain": "ملف web.config بتاع ASP.NET متاح للقراءة، وفيه إعدادات التطبيق وقواعد إعادة التوجيه ومسارات الملفات.",
+  "risk": "لو فيه connectionStrings، سترينج الاتصال بقاعدة البيانات بيبان بالكامل بكلمة المرور.",
+  "fix": {
+    "nginx": "location = /web.config {\n  deny all;\n  return 404;\n}",
+    "app": "في IIS: <hiddenSegments> بتشيل الملف من الويب افتراضياً. لو ظاهر، يبقى الموقع مش شغال على IIS أو الملف اتحط بالغلط."
+  },
+  "verify": "curl -s -o /dev/null -w \"%{http_code}\" https://example.com/web.config لازم يطلع 404.",
+  "references": ["https://learn.microsoft.com/en-us/iis/configuration/"]
+}

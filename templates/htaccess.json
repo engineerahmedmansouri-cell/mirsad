@@ -1,0 +1,20 @@
+{
+  "id": "template.htaccess",
+  "title": "ملف .htaccess مكشوف",
+  "category": "paths",
+  "severity": "medium",
+  "request": { "method": "GET", "path": "/.htaccess", "maxBytes": 65536 },
+  "match": {
+    "status": [200],
+    "bodyContains": ["RewriteEngine", "Order ", "Require ", "AuthType"],
+    "bodyNotContains": ["<html"]
+  },
+  "explain": "ملف .htaccess متاح للقراءة. الملف ده فيه قواعد إعادة التوجيه والحماية وأحياناً كلمات مرور مشفرة.",
+  "risk": "قواعد الحماية بتظهر، فبتعرف بالظبط إيه المسارات المحمية وإيه اللي مفتوح. ولو فيه AuthUserFile، بيبان مسار ملف كلمات المرور.",
+  "fix": {
+    "nginx": "location ~ /\\.ht {\n  deny all;\n  return 404;\n}",
+    "apache": "<Files \".ht*\">\n  Require all denied\n</Files>"
+  },
+  "verify": "curl -s -o /dev/null -w \"%{http_code}\" https://example.com/.htaccess لازم يطلع 403 أو 404.",
+  "references": ["https://httpd.apache.org/docs/2.4/howto/htaccess.html"]
+}

@@ -1,0 +1,20 @@
+{
+  "id": "template.dockerfile",
+  "title": "ملف Dockerfile مكشوف",
+  "category": "paths",
+  "severity": "medium",
+  "request": { "method": "GET", "path": "/Dockerfile", "maxBytes": 65536 },
+  "match": {
+    "status": [200],
+    "bodyContains": ["FROM "],
+    "bodyNotContains": ["<html"]
+  },
+  "explain": "ملف Dockerfile متاح للتحميل. الملف ده بيوصف صورة السيرفر سطر سطر: نظام التشغيل، الأوامر، والمجلدات.",
+  "risk": "بيوضح المسارات الداخلية وأوامر التشغيل، وأحياناً أسرار مكتوبة في ARG أو ENV. ده خريطة للسيرفر.",
+  "fix": {
+    "nginx": "location ~ /(Dockerfile|docker-compose\\.ya?ml|\\.dockerignore)$ {\n  deny all;\n  return 404;\n}",
+    "app": "ضيف Dockerfile و docker-compose.yml إلى .dockerignore و إلى ملفات الاستثناء في النشر. الملفات دي مكانها المستودع، مش مجلد الويب."
+  },
+  "verify": "curl -s -o /dev/null -w \"%{http_code}\" https://example.com/Dockerfile لازم يطلع 404.",
+  "references": ["https://docs.docker.com/engine/reference/builder/"]
+}
