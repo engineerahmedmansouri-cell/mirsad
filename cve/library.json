@@ -1,0 +1,625 @@
+{
+  "$comment": "ملف مولّد. البيانات من NVD API v2 و CISA KEV. الشرح العربي مكتوب بالإيد في cve/watchlist.json. لتحديثه: node scripts/sync-cve.mjs",
+  "generatedAt": "2026-12-15T12:51:58.135Z",
+  "source": {
+    "nvd": "https://services.nvd.nist.gov/rest/json/cves/2.0",
+    "kev": "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json"
+  },
+  "count": 15,
+  "entries": [
+    {
+      "id": "CVE-2019-11043",
+      "technology": "php",
+      "product": "PHP",
+      "title_ar": "ثغرة في PHP-FPM مع nginx (CVE-2019-11043)",
+      "explain_ar": "خطأ في حساب حدود المخزن في PHP-FPM لما nginx يبعت مسار معين. الثغرة دي مشهورة لأن استغلالها سهل، وبتشتغل على تركيبة nginx + php-fpm بإعداد شائع.",
+      "risk_ar": "تنفيذ كود عن بعد على السيرفر. من أخطر الثغرات اللي أصابت مواقع PHP، واتستغلت فعلياً في هجمات واسعة.",
+      "fix_ar": "حدّث PHP لـ 7.1.33 أو 7.2.24 أو 7.3.11 أو أحدث. وفي nginx ضيف الإعداد ده للاحتياط: fastcgi_split_path_info ^(.+?\\.php)(/.*)$; مع try_files.",
+      "verify_ar": "php -v يوري إصدار محدّث. واختبر مسار زي /index.php/foo: لازم يرجّع 404 من nginx مش يتنفذ في PHP.",
+      "cvss": 9.8,
+      "cvssSeverity": "critical",
+      "cvssVector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+      "kev": true,
+      "published": "2019-10-28T15:15:13.863",
+      "ranges": [
+        {
+          "gte": "7.1.0",
+          "lt": "7.1.33"
+        },
+        {
+          "gte": "7.2.0",
+          "lt": "7.2.24"
+        },
+        {
+          "gte": "7.3.0",
+          "lt": "7.3.11"
+        }
+      ],
+      "references": [
+        "https://access.redhat.com/errata/RHSA-2019:3286",
+        "https://access.redhat.com/errata/RHSA-2019:3287",
+        "https://access.redhat.com/errata/RHSA-2019:3299"
+      ],
+      "description_en": "In PHP versions 7.1.x below 7.1.33, 7.2.x below 7.2.24 and 7.3.x below 7.3.11 in certain configurations of FPM setup it is possible to cause FPM module to write past allocated buffers into the space reserved for FCGI protocol data, thus opening the possibility of remote code execution.",
+      "rangeSource": "nvd"
+    },
+    {
+      "id": "CVE-2019-11358",
+      "technology": "jquery",
+      "product": "jQuery",
+      "title_ar": "تلوث prototype في jQuery قبل 3.4.0 (CVE-2019-11358)",
+      "explain_ar": "دالة jQuery.extend كانت بتعمل نسخة عميقة من الكائنات من غير ما تفلتر المفاتيح زي __proto__، وده بيسمح بتلوث prototype.",
+      "risk_ar": "تلوث prototype بيفتح باب لتنفيذ كود أو تجاوز تحقق في التطبيق. الخطر بيعتمد على باقي الكود، لكنه حقيقي.",
+      "fix_ar": "حدّث jQuery لـ 3.4.0 أو أحدث (الأفضل 3.7.x).",
+      "verify_ar": "jQuery.fn.jquery يوري 3.4.0 أو أعلى.",
+      "cvss": 6.1,
+      "cvssSeverity": "medium",
+      "cvssVector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N",
+      "kev": false,
+      "published": "2019-04-20T00:29:00.247",
+      "ranges": [
+        {
+          "lt": "3.4.0"
+        }
+      ],
+      "references": [
+        "https://access.redhat.com/errata/RHBA-2019:1570",
+        "https://access.redhat.com/errata/RHSA-2019:1456",
+        "https://access.redhat.com/errata/RHSA-2019:2587"
+      ],
+      "description_en": "jQuery before 3.4.0, as used in Drupal, Backdrop CMS, and other products, mishandles jQuery.extend(true, {}, ...) because of Object.prototype pollution. If an unsanitized source object contained an enumerable __proto__ property, it could extend the native Object.prototype.",
+      "rangeSource": "nvd"
+    },
+    {
+      "id": "CVE-2019-8331",
+      "technology": "bootstrap",
+      "product": "Bootstrap",
+      "title_ar": "XSS في Bootstrap قبل 3.4.1 و 4.3.1 (CVE-2019-8331)",
+      "explain_ar": "خصائص data-* في مكونات Bootstrap (tooltip و popover) كانت بتنفذ HTML من غير تعقيم كافي.",
+      "risk_ar": "XSS لو الصفحة بتعرض قيمة جاية من المستخدم جوه tooltip أو popover.",
+      "fix_ar": "حدّث Bootstrap لـ 3.4.1 أو 4.3.1 أو أحدث (5.x أفضل). ومتحطش HTML من المستخدم في data-original-title.",
+      "verify_ar": "اسم الملف في الشبكة أو في الكود يوري إصدار 3.4.1 / 4.3.1 أو أحدث.",
+      "cvss": 6.1,
+      "cvssSeverity": "medium",
+      "cvssVector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N",
+      "kev": false,
+      "published": "2019-02-20T16:29:00.837",
+      "ranges": [
+        {
+          "lt": "3.4.1"
+        },
+        {
+          "gte": "4.3.0",
+          "lt": "4.3.1"
+        }
+      ],
+      "references": [
+        "https://access.redhat.com/errata/RHSA-2019:1456",
+        "https://access.redhat.com/errata/RHSA-2019:3023",
+        "https://access.redhat.com/errata/RHSA-2019:3024"
+      ],
+      "description_en": "In Bootstrap before 3.4.1 and 4.3.x before 4.3.1, XSS is possible in the tooltip or popover data-template attribute.",
+      "rangeSource": "nvd"
+    },
+    {
+      "id": "CVE-2020-11022",
+      "technology": "jquery",
+      "product": "jQuery",
+      "title_ar": "XSS في jQuery قبل 3.5.0 (CVE-2020-11022)",
+      "explain_ar": "دوال jQuery اللي بتاخد HTML كنص (زي .html() و .append()) كانت بتشغّل سكربتات في حالات معينة حتى بعد ما اتعمل لها تعقيم. الإصلاح كان في 3.5.0.",
+      "risk_ar": "لو الموقع بيمرر أي مدخل مستخدم لـ jQuery كـ HTML، ممكن XSS. التأثير بيعتمد على الكود بتاعك، مش على jQuery لوحدها.",
+      "fix_ar": "حدّث jQuery لـ 3.5.0 أو أحدث (الأفضل 3.7.x). وبعد التحديث، راجع أي مكان بتحط فيه مدخل مستخدم في .html() أو .append() — التحديث بيقلل الخطر ومش بيلغيه.",
+      "verify_ar": "في Console: jQuery.fn.jquery لازم يوري 3.5.0 أو أعلى. ودوّر في الكود على .html( بـ متغير جاي من المستخدم.",
+      "cvss": 6.9,
+      "cvssSeverity": "medium",
+      "cvssVector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:C/C:H/I:L/A:N",
+      "kev": false,
+      "published": "2020-04-29T22:15:11.903",
+      "ranges": [
+        {
+          "gte": "1.2",
+          "lt": "3.5.0"
+        }
+      ],
+      "references": [
+        "https://blog.jquery.com/2020/04/10/jquery-3-5-0-released",
+        "https://github.com/jquery/jquery/commit/1d61fd9407e6fbe82fe55cb0b938307aa0791f77",
+        "https://github.com/jquery/jquery/releases/tag/3.5.0"
+      ],
+      "description_en": "In jQuery starting with 1.12.0 and before 3.5.0, passing HTML from untrusted sources - even after sanitizing it - to one of jQuery's DOM manipulation methods (i.e. .html(), .append(), and others) may execute untrusted code. This problem is patched in jQuery 3.5.0.",
+      "rangeSource": "nvd"
+    },
+    {
+      "id": "CVE-2020-11023",
+      "technology": "jquery",
+      "product": "jQuery",
+      "title_ar": "XSS في jQuery عبر htmlPrefilter (CVE-2020-11023)",
+      "explain_ar": "نفس مشكلة 3.5.0 بس من مسار تاني: تمرير HTML لـ jQuery بيعدي على htmlPrefilter اللي بيعيد كتابة الوسوم، وبعض المدخلات بتتحول لسكربت قابل للتنفيذ.",
+      "risk_ar": "XSS لو الموقع بيبني HTML من مدخل مستخدم. عادةً بيتم مع CVE-2020-11022 في نفس التحديث.",
+      "fix_ar": "حدّث لـ jQuery 3.5.0 أو أحدث، واستخدم .text() بدل .html() لما المحتوى مش HTML.",
+      "verify_ar": "jQuery.fn.jquery في Console يوري 3.5.0 أو أعلى، وكل استخدامات .html() بقت على محتوى ثابت أو معقّم.",
+      "cvss": 6.9,
+      "cvssSeverity": "medium",
+      "cvssVector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:C/C:H/I:L/A:N",
+      "kev": true,
+      "published": "2020-04-29T21:15:11.743",
+      "ranges": [
+        {
+          "gte": "1.0.3",
+          "lt": "3.5.0"
+        }
+      ],
+      "references": [
+        "https://blog.jquery.com/2020/04/10/jquery-3-5-0-released",
+        "https://github.com/jquery/jquery/security/advisories/GHSA-jpcq-cgw6-v4j6",
+        "https://jquery.com/upgrade-guide/3.5/"
+      ],
+      "description_en": "In jQuery versions greater than or equal to 1.0.3 and before 3.5.0, passing HTML containing <option> elements from untrusted sources - even after sanitizing it - to one of jQuery's DOM manipulation methods (i.e. .html(), .append(), and others) may execute untrusted code. This problem is patched in jQuery 3.5.0.",
+      "rangeSource": "nvd"
+    },
+    {
+      "id": "CVE-2020-25213",
+      "technology": "wordpress-plugin:wp-file-manager",
+      "product": "WP File Manager plugin",
+      "title_ar": "تنفيذ كود في إضافة WP File Manager قبل 6.9 (CVE-2020-25213)",
+      "explain_ar": "الإضافة كانت بتسمح برفع ملفات بدون تحقق كافي، فبيبقى ممكن رفع ملف PHP وتنفيذه مباشرة. دي من أشهر ثغرات إضافات WordPress.",
+      "risk_ar": "تنفيذ كود كامل على السيرفر (webshell)، ومنه وصول لقاعدة البيانات وكل الموقع. اتستغلت آلياً على آلاف المواقع.",
+      "fix_ar": "حدّث الإضافة لـ 6.9 أو أحدث فوراً. ولو مش مستخدمها، امسحها. وبعد التحديث، افحص مجلد الرفع: /wp-content/uploads/ لأي ملف .php غريب.",
+      "verify_ar": "إصدار الإضافة في لوحة التحكم 6.9 أو أحدث، ومفيش ملفات .php في مجلد الرفع: find wp-content/uploads -name '*.php'",
+      "cvss": 10,
+      "cvssSeverity": "critical",
+      "cvssVector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H",
+      "kev": true,
+      "published": "2020-09-09T16:15:12.127",
+      "ranges": [
+        {
+          "lt": "6.9"
+        }
+      ],
+      "references": [
+        "https://github.com/w4fz5uck5/wp-file-manager-0day",
+        "https://hotforsecurity.bitdefender.com/blog/wordpress-websites-attacked-via-file-manager-plugin-vulnerability-24048.html",
+        "https://plugins.trac.wordpress.org/changeset/2373068"
+      ],
+      "description_en": "The File Manager (wp-file-manager) plugin before 6.9 for WordPress allows remote attackers to upload and execute arbitrary PHP code because it renames an unsafe example elFinder connector file to have the .php extension. This, for example, allows attackers to run the elFinder upload (or mkfile and put) command to write PHP code into the wp-content/plugins/wp-file-manager/lib/files/ directory. This was exploited in the wild in August and September 2020.",
+      "rangeSource": "vendor-advisory"
+    },
+    {
+      "id": "CVE-2021-23017",
+      "technology": "nginx",
+      "product": "nginx",
+      "title_ar": "خطأ في resolver في nginx (CVE-2021-23017)",
+      "explain_ar": "خطأ خارج الحدود في وحدة resolver في nginx. بيحصل لما nginx يستخدم resolver مع اسم نطاق ردّ بسجل DNS مصمم خصيصاً، وممكن يسبب كتابة في الذاكرة.",
+      "risk_ar": "انهيار nginx (تعطيل الموقع)، ونظرياً تنفيذ كود. الاستغلال محتاج تحكم في رد DNS اللي nginx بيستقبله.",
+      "fix_ar": "حدّث nginx لـ 1.21.0 أو 1.20.1 أو أحدث. لو مش بتستخدم resolver في إعداداتك، الخطر أقل بكتير — بس التحديث لسه مطلوب.",
+      "verify_ar": "nginx -v يوري 1.20.1 أو 1.21.0 أو أحدث. ولو عندك resolver في الإعدادات، راجعه: grep -r resolver /etc/nginx",
+      "cvss": 7.7,
+      "cvssSeverity": "high",
+      "cvssVector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:L",
+      "kev": false,
+      "published": "2021-06-01T13:15:07.853",
+      "ranges": [
+        {
+          "lt": "1.20.1"
+        }
+      ],
+      "references": [
+        "https://lists.apache.org/thread.html/r37e6b2165f7c910d8e15fd54f4697857619ad2625f56583802004009%40%3Cnotifications.apisix.apache.org%3E",
+        "https://lists.apache.org/thread.html/r4d4966221ca399ce948ef34884652265729d7d9ef8179c78d7f17e7f%40%3Cnotifications.apisix.apache.org%3E",
+        "https://lists.apache.org/thread.html/r6fc5c57b38e93e36213e9a18c8a4e5dbd5ced1c7e57f08a1735975ba%40%3Cnotifications.apisix.apache.org%3E"
+      ],
+      "description_en": "A security issue in nginx resolver was identified, which might allow an attacker who is able to forge UDP packets from the DNS server to cause 1-byte memory overwrite, resulting in worker process crash or potential other impact.",
+      "rangeSource": "vendor-advisory"
+    },
+    {
+      "id": "CVE-2021-23337",
+      "technology": "lodash",
+      "product": "lodash",
+      "title_ar": "حقن أوامر في lodash قبل 4.17.21 (CVE-2021-23337)",
+      "explain_ar": "دالة template في lodash كانت بتسمح بتنفيذ أوامر نظام لما القالب بيتبني من مدخل غير موثوق.",
+      "risk_ar": "تنفيذ أوامر على السيرفر لو التطبيق بيستخدم lodash.template على مدخل مستخدم. على الواجهة، الخطر أقل لكنه موجود لو الكود بيقيّم قوالب.",
+      "fix_ar": "حدّث lodash لـ 4.17.21 أو أحدث. وابعد تماماً عن lodash.template مع مدخلات مستخدم — استخدم محرك قوالب بيعزل التنفيذ.",
+      "verify_ar": "npm ls lodash لازم يوري 4.17.21 أو أعلى في كل الشجرة، مش في المستوى الأول بس.",
+      "cvss": 7.2,
+      "cvssSeverity": "high",
+      "cvssVector": "CVSS:3.1/AV:N/AC:L/PR:H/UI:N/S:U/C:H/I:H/A:H",
+      "kev": false,
+      "published": "2021-02-15T13:15:12.560",
+      "ranges": [
+        {
+          "lt": "4.17.21"
+        }
+      ],
+      "references": [
+        "https://cert-portal.siemens.com/productcert/pdf/ssa-637483.pdf",
+        "https://github.com/lodash/lodash/blob/ddfd9b11a0126db2302cb70ec9973b66baec0975/lodash.js%23L14851",
+        "https://security.netapp.com/advisory/ntap-20210312-0006/"
+      ],
+      "description_en": "Lodash versions prior to 4.17.21 are vulnerable to Command Injection via the template function.",
+      "rangeSource": "nvd"
+    },
+    {
+      "id": "CVE-2021-41773",
+      "technology": "apache-httpd",
+      "product": "Apache HTTP Server",
+      "title_ar": "تجاوز مسار في Apache 2.4.49 (CVE-2021-41773)",
+      "explain_ar": "خطأ في تطبيع المسار في Apache 2.4.49 بيسمح لطلب واحد بمسارات محددة (زي /cgi-bin/.%2e/.%2e/) إنه يقرا ملفات خارج مجلد الويب، وفي حالة تفعيل cgi-bin بيسمح بتنفيذ أوامر.",
+      "risk_ar": "قراءة أي ملف على السيرفر (بما فيها الإعدادات وكلمات المرور)، وفي إعدادات معينة تنفيذ أوامر كاملة. الثغرة دي اتستغلت فعلياً في هجمات حقيقية.",
+      "fix_ar": "حدّث Apache فوراً لأحدث إصدار (2.4.51 أو أحدث). لو مش قادر تحدّث دلوقتي: اقفل الوصول لـ /cgi-bin نهائياً، وتأكد إن Require all denied على المسارات اللي بره مجلد الويب.",
+      "verify_ar": "httpd -v لازم يوريك إصدار أحدث من 2.4.49. واطلب المسار اللي فيه .%2e/.%2e/ من المتصفح: لازم يرجّع 400 أو 403، مش محتوى ملف.",
+      "cvss": 9.8,
+      "cvssSeverity": "critical",
+      "cvssVector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+      "kev": true,
+      "published": "2021-10-05T09:15:07.593",
+      "ranges": [
+        {
+          "gte": "2.4.49",
+          "lte": "2.4.49"
+        }
+      ],
+      "references": [
+        "https://httpd.apache.org/security/vulnerabilities_24.html",
+        "https://lists.apache.org/thread.html/r17a4c6ce9aff662efd9459e9d1850ab4a611cb23392fc68264c72cb3%40%3Ccvs.httpd.apache.org%3E",
+        "https://lists.apache.org/thread.html/r6abf5f2ba6f1aa8b1030f95367aaf17660c4e4c78cb2338aee18982f%40%3Cusers.httpd.apache.org%3E"
+      ],
+      "description_en": "A flaw was found in a change made to path normalization in Apache HTTP Server 2.4.49. An attacker could use a path traversal attack to map URLs to files outside the directories configured by Alias-like directives. If files outside of these directories are not protected by the usual default configuration \"require all denied\", these requests can succeed. If CGI scripts are also enabled for these aliased pathes, this could allow for remote code execution. This issue is known to be exploited in the wild. This issue only affects Apache 2.4.49 and not earlier versions. The fix in Apache HTTP Server ",
+      "rangeSource": "nvd"
+    },
+    {
+      "id": "CVE-2021-42013",
+      "technology": "apache-httpd",
+      "product": "Apache HTTP Server",
+      "title_ar": "تجاوز مسار في Apache 2.4.50 (CVE-2021-42013)",
+      "explain_ar": "إصلاح 2.4.49 كان ناقص، و2.4.50 لسه بتقبل ترميز مزدوج للمسار، فالثغرة رجعت بشكل تاني. الحل النهائي كان في 2.4.51.",
+      "risk_ar": "نفس خطر CVE-2021-41773: قراءة ملفات السيرفر، وتنفيذ أوامر لو cgi-bin متفعّل.",
+      "fix_ar": "حدّث لـ 2.4.51 أو أحدث. الإصدارات اللي بينهم (2.4.49 و2.4.50) لازم تتشال من أي سيرفر إنتاج.",
+      "verify_ar": "httpd -v يوري إصدار أحدث من 2.4.51، وطلب مسار فيه ترميز مزدوج (%%32%65) يرجّع 400 أو 403.",
+      "cvss": 9.8,
+      "cvssSeverity": "critical",
+      "cvssVector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+      "kev": true,
+      "published": "2021-10-07T16:15:09.270",
+      "ranges": [
+        {
+          "gte": "2.4.49",
+          "lte": "2.4.49"
+        },
+        {
+          "gte": "2.4.50",
+          "lte": "2.4.50"
+        }
+      ],
+      "references": [
+        "https://httpd.apache.org/security/vulnerabilities_24.html",
+        "https://lists.apache.org/thread.html/r17a4c6ce9aff662efd9459e9d1850ab4a611cb23392fc68264c72cb3%40%3Ccvs.httpd.apache.org%3E",
+        "https://lists.apache.org/thread.html/r7c795cd45a3384d4d27e57618a215b0ed19cb6ca8eb070061ad5d837%40%3Cannounce.apache.org%3E"
+      ],
+      "description_en": "It was found that the fix for CVE-2021-41773 in Apache HTTP Server 2.4.50 was insufficient. An attacker could use a path traversal attack to map URLs to files outside the directories configured by Alias-like directives. If files outside of these directories are not protected by the usual default configuration \"require all denied\", these requests can succeed. If CGI scripts are also enabled for these aliased pathes, this could allow for remote code execution. This issue only affects Apache 2.4.49 and Apache 2.4.50 and not earlier versions.",
+      "rangeSource": "nvd"
+    },
+    {
+      "id": "CVE-2022-21661",
+      "technology": "wordpress",
+      "product": "WordPress",
+      "title_ar": "حقن SQL في WordPress قبل 5.8.3 (CVE-2022-21661)",
+      "explain_ar": "خطأ في WP_Query بيسمح بحقن SQL في ظروف معينة، لما إضافة أو قالب يمرر قيم غير معقّمة للاستعلام.",
+      "risk_ar": "قراءة قاعدة البيانات كاملة: المستخدمين، كلمات المرور المشفرة، والبيانات. اتستغلت فعلياً على نطاق واسع.",
+      "fix_ar": "حدّث WordPress لـ 5.8.3 أو 5.9.2 أو أحدث. وراجع الإضافات اللي بتستخدم WP_Query بمدخلات مستخدم.",
+      "verify_ar": "في لوحة التحكم، أسفل لوحة المعلومات: لازم يظهر إصدار 5.8.3 أو أحدث. أو من الطرفية: wp core version",
+      "cvss": 8,
+      "cvssSeverity": "high",
+      "cvssVector": "CVSS:3.1/AV:N/AC:H/PR:H/UI:N/S:C/C:H/I:H/A:H",
+      "kev": false,
+      "published": "2022-01-06T23:15:07.933",
+      "ranges": [
+        {
+          "gte": "3.7",
+          "lt": "3.7.37"
+        },
+        {
+          "gte": "3.8",
+          "lt": "3.8.37"
+        },
+        {
+          "gte": "3.9",
+          "lt": "3.9.35"
+        },
+        {
+          "gte": "4.0",
+          "lt": "4.0.34"
+        },
+        {
+          "gte": "4.1",
+          "lt": "4.1.34"
+        },
+        {
+          "gte": "4.2",
+          "lt": "4.2.31"
+        },
+        {
+          "gte": "4.3",
+          "lt": "4.3.27"
+        },
+        {
+          "gte": "4.4",
+          "lt": "4.4.26"
+        },
+        {
+          "gte": "4.5",
+          "lt": "4.5.25"
+        },
+        {
+          "gte": "4.6",
+          "lt": "4.6.22"
+        },
+        {
+          "gte": "4.7",
+          "lt": "4.7.22"
+        },
+        {
+          "gte": "4.8",
+          "lt": "4.8.18"
+        },
+        {
+          "gte": "4.9",
+          "lt": "4.9.19"
+        },
+        {
+          "gte": "5.0",
+          "lt": "5.0.15"
+        },
+        {
+          "gte": "5.1",
+          "lt": "5.1.12"
+        },
+        {
+          "gte": "5.2",
+          "lt": "5.2.14"
+        },
+        {
+          "gte": "5.3",
+          "lt": "5.3.11"
+        },
+        {
+          "gte": "5.4",
+          "lt": "5.4.9"
+        },
+        {
+          "gte": "5.5",
+          "lt": "5.5.8"
+        },
+        {
+          "gte": "5.6",
+          "lt": "5.6.7"
+        },
+        {
+          "gte": "5.7",
+          "lt": "5.7.5"
+        },
+        {
+          "gte": "5.8",
+          "lt": "5.8.3"
+        }
+      ],
+      "references": [
+        "https://github.com/WordPress/wordpress-develop/commit/17efac8c8ec64555eff5cf51a3eff81e06317214",
+        "https://github.com/WordPress/wordpress-develop/security/advisories/GHSA-6676-cqfm-gw84",
+        "https://lists.debian.org/debian-lts-announce/2022/01/msg00019.html"
+      ],
+      "description_en": "WordPress is a free and open-source content management system written in PHP and paired with a MariaDB database. Due to improper sanitization in WP_Query, there can be cases where SQL injection is possible through plugins or themes that use it in a certain way. This has been patched in WordPress version 5.8.3. Older affected versions are also fixed via security release, that go back till 3.7.37. We strongly recommend that you keep auto-updates enabled. There are no known workarounds for this vulnerability.",
+      "rangeSource": "nvd"
+    },
+    {
+      "id": "CVE-2022-24785",
+      "technology": "moment",
+      "product": "Moment.js",
+      "title_ar": "تجاوز مسار في Moment.js قبل 2.29.2 (CVE-2022-24785)",
+      "explain_ar": "دالة locale في Moment كانت بتحمّل ملف لغة من مسار بيتبني من المدخل، فبيبقى ممكن تجاوز المجلد.",
+      "risk_ar": "تحميل ملف من مسار غير مقصود، ولو المدخل من المستخدم ممكن يوصل لملفات داخلية أو ينفذ كود في بيئة Node.",
+      "fix_ar": "حدّث Moment لـ 2.29.2 أو أحدث. ولو المشروع جديد، Moment نفسه في وضع صيانة — استخدم Intl أو date-fns.",
+      "verify_ar": "moment.version في Console يوري 2.29.2 أو أعلى، ومفيش استدعاء moment.locale() بمدخل من المستخدم.",
+      "cvss": 7.5,
+      "cvssSeverity": "high",
+      "cvssVector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:N",
+      "kev": false,
+      "published": "2022-04-04T17:15:07.583",
+      "ranges": [
+        {
+          "gte": "1.0.1",
+          "lt": "2.29.2"
+        }
+      ],
+      "references": [
+        "https://github.com/moment/moment/commit/4211bfc8f15746be4019bba557e29a7ba83d54c5",
+        "https://github.com/moment/moment/security/advisories/GHSA-8hfj-j24r-96c4",
+        "https://lists.debian.org/debian-lts-announce/2023/01/msg00035.html"
+      ],
+      "description_en": "Moment.js is a JavaScript date library for parsing, validating, manipulating, and formatting dates. A path traversal vulnerability impacts npm (server) users of Moment.js between versions 1.0.1 and 2.29.1, especially if a user-provided locale string is directly used to switch moment locale. This problem is patched in 2.29.2, and the patch can be applied to all affected versions. As a workaround, sanitize the user-provided locale name before passing it to Moment.js.",
+      "rangeSource": "nvd"
+    },
+    {
+      "id": "CVE-2023-2745",
+      "technology": "wordpress",
+      "product": "WordPress",
+      "title_ar": "تجاوز مسار في WordPress قبل 6.2.1 (CVE-2023-2745)",
+      "explain_ar": "خطأ في معالجة المسارات بيسمح بتجاوز المجلد في حالات محددة على مواقع WordPress اللي بتستخدم إعدادات معينة.",
+      "risk_ar": "قراءة ملفات من داخل مجلد التثبيت، ومحتوى مش المفروض يكون متاح.",
+      "fix_ar": "حدّث WordPress لـ 6.2.1 أو أحدث. التحديثات الفرعية دي بتتنشر تلقائياً لو الموقع مفعّل التحديث التلقائي.",
+      "verify_ar": "إصدار WordPress في لوحة التحكم لازم يبقى 6.2.1 أو أحدث.",
+      "cvss": 6.1,
+      "cvssSeverity": "medium",
+      "cvssVector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N",
+      "kev": false,
+      "published": "2023-05-17T09:15:10.303",
+      "ranges": [
+        {
+          "lt": "4.1.38"
+        },
+        {
+          "gte": "4.2",
+          "lt": "4.2.35"
+        },
+        {
+          "gte": "4.3",
+          "lt": "4.3.31"
+        },
+        {
+          "gte": "4.4",
+          "lt": "4.4.30"
+        },
+        {
+          "gte": "4.5",
+          "lt": "4.5.29"
+        },
+        {
+          "gte": "4.6",
+          "lt": "4.6.26"
+        },
+        {
+          "gte": "4.7",
+          "lt": "4.7.26"
+        },
+        {
+          "gte": "4.8",
+          "lt": "4.8.22"
+        },
+        {
+          "gte": "4.9",
+          "lt": "4.9.23"
+        },
+        {
+          "gte": "5.0",
+          "lt": "5.0.19"
+        },
+        {
+          "gte": "5.1",
+          "lt": "5.1.16"
+        },
+        {
+          "gte": "5.2",
+          "lt": "5.2.18"
+        },
+        {
+          "gte": "5.3",
+          "lt": "5.3.15"
+        },
+        {
+          "gte": "5.4",
+          "lt": "5.4.13"
+        },
+        {
+          "gte": "5.5",
+          "lt": "5.5.12"
+        },
+        {
+          "gte": "5.6",
+          "lt": "5.6.11"
+        },
+        {
+          "gte": "5.7",
+          "lt": "5.7.9"
+        },
+        {
+          "gte": "5.8",
+          "lt": "5.8.7"
+        },
+        {
+          "gte": "5.9",
+          "lt": "5.9.6"
+        },
+        {
+          "gte": "6.0",
+          "lt": "6.0.4"
+        },
+        {
+          "gte": "6.1",
+          "lt": "6.1.2"
+        },
+        {
+          "gte": "6.2",
+          "lte": "6.2"
+        }
+      ],
+      "references": [
+        "https://core.trac.wordpress.org/changeset?sfp_email=&sfph_mail=&reponame=&old=55765%40%2F&new=55765%40%2F&sfp_email=&sfph_mail=",
+        "https://wordpress.org/news/2023/05/wordpress-6-2-1-maintenance-security-release/",
+        "https://www.wordfence.com/blog/2023/05/wordpress-core-6-2-1-security-maintenance-release-what-you-need-to-know/"
+      ],
+      "description_en": "WordPress Core is vulnerable to Directory Traversal in versions up to, and including, 6.2, via the ‘wp_lang’ parameter. This allows unauthenticated attackers to access and load arbitrary translation files. In cases where an attacker is able to upload a crafted translation file onto the site, such as via an upload form, this could be also used to perform a Cross-Site Scripting attack.",
+      "rangeSource": "nvd"
+    },
+    {
+      "id": "CVE-2023-3824",
+      "technology": "php",
+      "product": "PHP",
+      "title_ar": "تجاوز مخزن في PHAR في PHP (CVE-2023-3824)",
+      "explain_ar": "خطأ في قراءة أرشيف PHAR بيسمح بتجاوز حدود المخزن لما PHP يقرا ملف PHAR مصمم خصيصاً.",
+      "risk_ar": "انهيار العملية، وممكن تنفيذ كود في حالات معينة. الخطر بيزيد لو التطبيق بيقرا ملفات PHAR من مصادر خارجية (تحميل ملفات، نسخ احتياطي).",
+      "fix_ar": "حدّث PHP لـ 8.0.30 أو 8.1.22 أو 8.2.8 أو أحدث. وامنع رفع ملفات .phar من المستخدمين.",
+      "verify_ar": "php -v يوري الإصدار المحدّث، واتأكد إن رفع الملفات بيرفض الامتدادات .phar و .phar.gz.",
+      "cvss": 9.8,
+      "cvssSeverity": "critical",
+      "cvssVector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+      "kev": false,
+      "published": "2023-08-11T06:15:10.560",
+      "ranges": [
+        {
+          "gte": "8.0.0",
+          "lt": "8.0.30"
+        },
+        {
+          "gte": "8.1.0",
+          "lt": "8.1.22"
+        },
+        {
+          "gte": "8.2.0",
+          "lt": "8.2.9"
+        }
+      ],
+      "references": [
+        "https://github.com/php/php-src/security/advisories/GHSA-jqcx-ccgc-xwhv",
+        "https://lists.debian.org/debian-lts-announce/2023/09/msg00002.html",
+        "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/7NBF77WN6DTVTY2RE73IGPYD6M4PIAWA/"
+      ],
+      "description_en": "In PHP version 8.0.* before 8.0.30,  8.1.* before 8.1.22, and 8.2.* before 8.2.8, when loading phar file, while reading PHAR directory entries, insufficient length checking may lead to a stack buffer overflow, leading potentially to memory corruption or RCE.",
+      "rangeSource": "nvd"
+    },
+    {
+      "id": "CVE-2024-4577",
+      "technology": "php",
+      "product": "PHP",
+      "title_ar": "حقن وسائط في PHP على ويندوز (CVE-2024-4577)",
+      "explain_ar": "خطأ في تحويل الترميز على ويندوز بيسمح بتمرير وسائط لـ PHP-CGI من خلال الـ query string، وده بيسمح بتنفيذ كود.",
+      "risk_ar": "تنفيذ كود عن بعد على سيرفرات ويندوز اللي بتشغيل PHP في وضع CGI. اتستغلت فعلياً في هجمات كثيرة بعد نشرها.",
+      "fix_ar": "حدّث PHP لـ 8.1.29 أو 8.2.20 أو 8.3.8 أو أحدث. لو مش قادر، انقل من CGI/FastCGI على ويندوز لـ PHP-FPM، أو انقل السيرفر لينكس.",
+      "verify_ar": "php -v على السيرفر يوري إصدار محدّث، واتأكد إن PHP مش شغال بوضع CGI: php_sapi_name() لازم ترجّع fpm-fcgi أو cli مش cgi-fcgi.",
+      "cvss": 9.8,
+      "cvssSeverity": "critical",
+      "cvssVector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+      "kev": true,
+      "published": "2024-06-09T20:15:09.550",
+      "ranges": [
+        {
+          "gte": "8.1.0",
+          "lt": "8.1.29"
+        },
+        {
+          "gte": "8.2.0",
+          "lt": "8.2.20"
+        },
+        {
+          "gte": "8.3.0",
+          "lt": "8.3.8"
+        }
+      ],
+      "references": [
+        "https://arstechnica.com/security/2024/06/php-vulnerability-allows-attackers-to-run-malicious-code-on-windows-servers/",
+        "https://blog.orange.tw/2024/06/cve-2024-4577-yet-another-php-rce.html",
+        "https://cert.be/en/advisory/warning-php-remote-code-execution-patch-immediately"
+      ],
+      "description_en": "In PHP versions 8.1.* before 8.1.29, 8.2.* before 8.2.20, 8.3.* before 8.3.8, when using Apache and PHP-CGI on Windows, if the system is set up to use certain code pages, Windows may use \"Best-Fit\" behavior to replace characters in command line given to Win32 API functions. PHP CGI module may misinterpret those characters as PHP options, which may allow a malicious user to pass options to PHP binary being run, and thus reveal the source code of scripts, run arbitrary PHP code on the server, etc.",
+      "rangeSource": "nvd"
+    }
+  ]
+}
