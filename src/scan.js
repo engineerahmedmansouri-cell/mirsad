@@ -6,6 +6,7 @@
 // module refuses to run unless it was explicitly authorized for this host.
 
 import { fileURLToPath } from 'node:url';
+import { VERSION } from './version.js';
 import { normalizeTarget, TargetError } from './core/net-address.js';
 import { safeFetch, HttpError } from './core/http.js';
 import { createLimiter } from './core/limiter.js';
@@ -32,6 +33,8 @@ import { loadTemplates, runTemplates } from './templates/engine.js';
 import { probePorts } from './discovery/ports.js';
 import { loadWordlist, discoverPaths } from './discovery/wordlist.js';
 import { collectQueryTargets, runActiveChecks } from './active/sqli.js';
+import { discoverRelatedHosts } from './discovery/hosts.js';
+import { inventoryHosts } from './discovery/inventory.js';
 import { detectTechnologies } from './cve/detect.js';
 import { loadCveLibrary, matchCves } from './cve/library.js';
 import { WP_PROBES, analyzeWordPress, looksLikeWordPress } from './analyze/wordpress.js';
@@ -54,6 +57,7 @@ export const CHECK_GROUPS = [
   'wordpress',
   'cve',
   'crawl',
+  'related',
   'active'
 ];
 
@@ -130,6 +134,7 @@ export async function scan(input, options = {}) {
     discover = true,
     cve = true,
     crawl = true,
+    related = null,
     maxCrawlPages = 10,
     active = null,
     maxScripts = 6,
@@ -150,6 +155,8 @@ export async function scan(input, options = {}) {
   let logicMap = null;
   /** @type {{technology: string, label: string, version: string|null, evidence: string}[]} */
   let detectedTech = [];
+  /** @type {any} */
+  let relatedReport = null;
   const wants = (group) => groupEnabled(group, only, skip);
 
   // The active module is gated twice: once here and once in the CLI. A library
@@ -465,6 +472,78 @@ export async function scan(input, options = {}) {
     }
   }
 
+  // ---- related hosts (passive discovery) -------------------------------
+  if (wants('related') && related?.enabled) {
+    onProgress('جاري البحث عن نطاقات مرتبطة من مصادر سلبية…');
+    // Scoped to the target's own name, not the registrable domain: on shared
+    // hosting the apex belongs to the provider, and listing the provider's
+    // other customers would be both useless and wrong.
+    const apex = target.hostname.replace(/^www\./, '');
+    try {
+      const discovery = await discoverRelatedHosts(apex, { fetchImpl, timeoutMs: 30000, maxHosts: 200 });
+      const candidates = discovery.hosts.filter(
+        (entry) => entry.host !== apex && entry.host !== 'www.' + apex
+      );
+
+      const observations = await inventoryHosts(candidates, {
+        limiter,
+        contact: Boolean(related.scan),
+        maxContact: Math.min(20, Math.max(1, Number(related.maxHosts) || 5)),
+        timeoutMs: Math.min(timeoutMs, 8000),
+        fetchImpl,
+        onProgress,
+        scanHost: related.scan
+          ? async (host) => {
+              const nested = await scan('https://' + host + '/', {
+                allowPrivate,
+                timeoutMs: Math.min(timeoutMs, 10000),
+                requestsPerSecond,
+                concurrency: 2,
+                only: ['headers', 'tls', 'cookies', 'cors', 'info'],
+                dns: true,
+                probePaths: false,
+                probePorts: false,
+                discover: false,
+                crawl: false,
+                cve: false,
+                related: null,
+                active: null,
+                fetchImpl
+              });
+              return nested.findings.map((item) => ({
+                id: item.id,
+                evidence: host + ' — ' + item.evidence,
+                params: {}
+              }));
+            }
+          : undefined
+      });
+
+      relatedReport = {
+        domain: apex,
+        hosts: observations,
+        sources: discovery.sources,
+        truncated: discovery.truncated,
+        scanned: Boolean(related.scan)
+      };
+
+      const okSources = discovery.sources.filter((source) => source.ok);
+      notes.push(
+        'النطاقات المرتبطة: ' +
+          candidates.length +
+          ' اسم من ' +
+          (okSources.length ? okSources.map((source) => source.name).join(' و ') : 'مصادر سلبية') +
+          (okSources.length ? '' : ' (المصادر مش متاحة الآن)') +
+          '. ' +
+          (related.scan
+            ? 'اتزار ' + observations.filter((item) => item.status !== 'لم يتم الاتصال').length + ' نطاق.'
+            : 'الجرد من غير أي اتصال بالنطاقات.')
+      );
+    } catch (error) {
+      notes.push('تعذر البحث عن النطاقات المرتبطة: ' + (error instanceof Error ? error.message : 'خطأ غير معروف'));
+    }
+  }
+
   // ---- technology detection, WordPress, CVE matching -------------------
   detectedTech = detectTechnologies({
     headers: page?.headers || {},
@@ -661,7 +740,7 @@ export async function scan(input, options = {}) {
       requests: limiter.stats.requests,
       failedRequests: limiter.stats.failures,
       requestsPerSecond: limiter.requestsPerSecond,
-      version: '1.0.0',
+      version: VERSION,
       activeModule: Boolean(active?.enabled),
       templates: loadedTemplates.templates.length,
       crawlPages: logicMap?.stats?.pages || 0
@@ -670,6 +749,7 @@ export async function scan(input, options = {}) {
     findings,
     notes,
     logic: logicMap,
+    related: relatedReport,
     detected: detectedTech,
     robots: { fetched: robots.fetched, error: robots.error, skippedPaths: robotsSkipped }
   };

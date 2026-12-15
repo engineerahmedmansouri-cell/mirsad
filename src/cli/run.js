@@ -5,6 +5,7 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createInterface } from 'node:readline/promises';
 import { parseArgs, USAGE } from './args.js';
+import { VERSION } from '../version.js';
 import { scan, CHECK_GROUPS } from '../scan.js';
 import { renderHtmlReport } from '../report/html.js';
 import { renderJsonReport } from '../report/json.js';
@@ -18,7 +19,7 @@ import { loadCveLibrary } from '../cve/library.js';
 import { SEVERITY_AR, severityRank } from '../core/severity.js';
 import { TargetError } from '../core/net-address.js';
 
-export const VERSION = '1.0.0';
+export { VERSION };
 
 const BANNER_AR = [
   '',
@@ -234,6 +235,18 @@ export async function run(argv, streams = {}) {
     activeGate = { enabled: true, authorizedFor: targetHost };
   }
 
+  if (parsed.options.relatedScan) {
+    stderr.write(
+      [
+        '',
+        '  النطاقات المرتبطة: هيتعمل اتصال بأسماء ظهرت في سجلات عامة تحت نطاقك،',
+        '  بحد أقصى ' + parsed.options.relatedMax + ' اسم، وفحص خفيف للترويسات والشهادة بس.',
+        '  لو فيه نطاق مش بتاعك في السجلات، استخدم --related من غير --related-scan.',
+        ''
+      ].join('\n')
+    );
+  }
+
   let result;
   try {
     result = await scan(/** @type {string} */ (parsed.target), {
@@ -248,6 +261,9 @@ export async function run(argv, streams = {}) {
       probePorts: parsed.options.ports,
       discover: parsed.options.discovery,
       crawl: parsed.options.crawl,
+      related: parsed.options.related
+        ? { enabled: true, scan: parsed.options.relatedScan, maxHosts: parsed.options.relatedMax }
+        : null,
       cve: parsed.options.cve,
       only: parsed.options.only,
       skip: parsed.options.wp ? parsed.options.skip : [...parsed.options.skip, 'wordpress'],

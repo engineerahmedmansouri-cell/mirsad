@@ -99,6 +99,8 @@ table.map th, table.map td { border: 1px solid var(--line); padding: 7px 10px; t
 table.map th { background: var(--panel); font-weight: 700; }
 table.map td[dir="ltr"] { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 12.5px; text-align: left; }
 .block ul { margin: 4px 0 0; padding-inline-start: 22px; }
+.host-findings { margin-top: 8px; display: grid; gap: 4px; font-size: 13px; }
+.host-findings .sev { margin-inline-end: 6px; }
 @media print {
   body { font-size: 12pt; }
   .wrap { max-width: none; padding: 0; }
@@ -176,6 +178,7 @@ export function renderHtmlReport(result, options = {}) {
 ${findingsHtml}
 
 ${renderDetected(result.detected)}
+${renderRelated(result.related)}
 ${renderLogic(result.logic)}
 
 <footer class="report-foot">
@@ -318,4 +321,69 @@ function renderLogic(logic) {
 <p class="method">الصفحات: ${logic.stats?.pages ?? 0} — الفورمات: ${logic.stats?.forms ?? 0} — الروابط: ${logic.stats?.links ?? 0}</p>
 <table class="map"><thead><tr><th>الطريقة</th><th>المسار</th><th>النوع</th><th>المعاملات</th><th>بيغيّر حاجة؟</th></tr></thead><tbody>${endpoints}</tbody></table>
 ${risks}`;
+}
+
+
+/**
+ * Related hosts: an inventory, not findings.
+ * @param {any} related
+ * @returns {string}
+ */
+function renderRelated(related) {
+  if (!related || !Array.isArray(related.hosts)) return '';
+
+  const rows = related.hosts
+    .map((host) => {
+      const findings = Array.isArray(host.findings) ? host.findings : [];
+      const chips = findings
+        .map(
+          (item) =>
+            '<div><span class="sev ' +
+            safe(item.severity) +
+            '">' +
+            safe(sevLabel(item.severity)) +
+            '</span> ' +
+            safe(item.title) +
+            '</div>'
+        )
+        .join('');
+      return (
+        '<tr><td dir="ltr">' +
+        safe(host.host) +
+        '</td><td dir="ltr">' +
+        safe((host.addresses || []).join(', ') || '—') +
+        '</td><td>' +
+        safe(host.status || '') +
+        '</td><td>' +
+        safe(host.title || '—') +
+        '</td><td>' +
+        safe(host.note || '') +
+        (chips ? '<div class="host-findings">' + chips + '</div>' : '') +
+        '</td></tr>'
+      );
+    })
+    .join('');
+
+  const sources = (related.sources || [])
+    .map(
+      (source) =>
+        safe(source.name) +
+        (source.ok ? ' — ' + source.count + ' اسم' : ' — مش متاح (' + safe(source.error || '') + ')')
+    )
+    .join('؛ ');
+
+  return `<h2 class="section">نطاقات مرتبطة (جرد)</h2>
+<div class="notes">
+  <p class="method">
+    الأسماء دي اتجمعت من مصادر سلبية بس: سجلات الشهادات العامة، وبيانات DNS عامة.
+    مفيش تخمين أسماء، ومفيش محاولة نقل منطقة DNS (AXFR)، ومفيش أي اتصال بالأسماء دي
+    ${related.scanned ? 'إلا اللي اتزار منها تحت الحد اللي انت حددته.' : 'خالص — الجرد ده مبني على السجلات العامة بس.'}
+  </p>
+  <p class="method">المصادر: ${sources || 'مفيش'}${related.truncated ? ' — القايمة اتقصت عند الحد.' : ''}</p>
+  <p class="method">
+    القسم ده <b>مش نتائج</b>: وجود نطاق مش مشكلة، وغيابه مش دليل على إنه مش موجود.
+    النتائج اللي تحت كل نطاق (لو فيه) مش محسوبة في تقدير الموقع الأساسي، لأنها خدمات منفصلة.
+  </p>
+</div>
+<table class="map"><thead><tr><th>النطاق</th><th>العناوين</th><th>الحالة</th><th>عنوان الصفحة</th><th>ملاحظات</th></tr></thead><tbody>${rows}</tbody></table>`;
 }

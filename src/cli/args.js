@@ -22,6 +22,9 @@ export const USAGE = `مِرصاد — فاحص أمني للمواقع، قرا
   --no-discovery       بدون فحص المسارات الإضافية (القايمة المدمجة)
   --no-ports           بدون فحص المنافذ
   --no-crawl           بدون زحف وخريطة الموقع
+  --related            ابحث عن نطاقات مرتبطة (سجلات شهادات + DNS عام) واعمل جرد من غير اتصال
+  --related-scan       اتصل بالنطاقات المرتبطة المكتشفة وافحصها فحصاً خفيفاً (حد أقصى 5 افتراضياً)
+  --related-max <n>    أقصى عدد نطاقات يتم الاتصال بها (1-20)
   --no-cve             بدون مطابقة مكتبة CVE
   --no-wp              بدون فحص WordPress
   --sarif <file>       تقرير SARIF (لـ CI)
@@ -89,6 +92,9 @@ export function parseArgs(argv) {
     discovery: true,
     ports: true,
     crawl: true,
+    related: false,
+    relatedScan: false,
+    relatedMax: 5,
     cve: true,
     wp: true,
     sarif: null,
@@ -186,6 +192,21 @@ export function parseArgs(argv) {
       case '--no-crawl':
         options.crawl = false;
         break;
+      case '--related':
+        options.related = true;
+        break;
+      case '--related-scan':
+        options.related = true;
+        options.relatedScan = true;
+        break;
+      case '--related-max': {
+        const value = takeValue(i, '--related-max');
+        const number = Number(value);
+        if (!Number.isInteger(number) || number < 1 || number > 20) errors.push('--related-max لازم يكون رقم صحيح بين 1 و 20.');
+        else options.relatedMax = number;
+        i += 1;
+        break;
+      }
       case '--no-cve':
         options.cve = false;
         break;
