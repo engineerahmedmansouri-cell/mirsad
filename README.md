@@ -1,11 +1,23 @@
 # مِرصاد — Mirsad
 
-فاحص أمني للمواقع بيقرا بس. بيطلع تقرير عربي جاهز تسلّمه لصاحب الموقع، وكل مشكلة فيه معاها
-شرحها وخطرها وكود الحل بتاعها.
+**كل فاحص أمني بيقولك إن الترويسة ناقصة. مِرصاد بيقولك معناها إيه، وخطرها إيه، والكود اللي يحلها، وإزاي تتأكد إنها اتحلت — بالعربي، في ملف واحد تسلّمه لصاحب الموقع.**
 
 **شوف شكل التقرير:** https://mirsad-demo-279331076.deed.page/ — صفحة تجربة بتفتح على تقرير جاهز عشان تشوف شكل النتيجة بالعربي. الأداة نفسها بتشتغل عندك.
 
 **[English version below ↓](#english)**
+
+## جرّبه في تلت سطور
+
+```bash
+git clone https://github.com/engineerahmedmansouri-cell/mirsad && cd mirsad
+node bin/mirsad.js scan https://example.com --html report.html
+open report.html     # لينكس: xdg-open report.html — ويندوز: start report.html
+```
+
+محتاج Node 20 أو أحدث. مفيش أي مكتبة تتنزّل، ولا حتى واحدة. التقرير ملف HTML واحد، بدون
+جافاسكريبت وبدون أي ملف خارجي، فتقدر تبعته زي ما هو.
+
+![تقرير مِرصاد](docs/report.png)
 
 ---
 
@@ -42,18 +54,7 @@
 النسخة اللي على GitHub Pages بتتولد بـ `npm run build:web` (ملف واحد، 148 كيلوبايت، بدون أي طلب خارجي
 غير Cloudflare DNS).
 
-## التشغيل السريع
-
-محتاج Node 20 أو أحدث. مفيش أي مكتبة خارجية، ولا حتى مكتبة واحدة.
-
-```bash
-git clone https://github.com/engineerahmedmansouri-cell/mirsad.git
-cd mirsad
-node bin/mirsad.js scan https://example.com
-```
-
-هيكتب لك تقرير في الطرفية، وتقرير HTML كامل في `mirsad-report-<host>-<date>.html`.
-افتح الملف في أي متصفح، أو ابعته لصاحب الموقع زي ما هو: ملف واحد، مفيش صور ولا ملفات تانية.
+## أوامر تانية
 
 ```bash
 # تقرير بالاسم اللي انت عايزه
@@ -92,6 +93,23 @@ node bin/mirsad.js checks
 | `crawl` | زحف وخريطة الموقع وأسئلة المراجعة اليدوية |
 | `related` | جرد النطاقات المرتبطة من سجلات الشهادات و DNS عام (سلبي، من غير تخمين) |
 | `active` | كشف حقن SQL (مقفول افتراضياً، ومحتاج تفويض صريح) |
+
+## التغطية مقابل OWASP
+
+في `docs/owasp-coverage.md` خريطة كاملة لكل بنود **WSTG v4.2** (104 بند) وفصول **ASVS 4.0.3**:
+كل بند يا إما ليه فحص بيغطيه، أو مكتوب "جزئي" مع الجزء الناقص، أو "غير مغطى" مع السبب، أو
+"خارج النطاق" مع السبب. الحالة الحالية: 20 مغطى، 27 جزئي، 18 غير مغطى، 39 خارج النطاق.
+
+```bash
+node bin/mirsad.js coverage      # الملخص
+```
+
+الخريطة مش ورق: `docs/coverage.json` هو المصدر، والملف بيتولّد منه بـ `npm run coverage`، والـ CI
+بيفشل لو فحص جديد اتضاف من غير ما يتربط ببند، أو لو الملف اتنسى يتولّد. يعني الخريطة مبتقدمش
+بصمت.
+
+اللي بره النطاق مش نقص مخفي: أي حاجة محتاجة جلسة مسجّلة، أو حقن، أو تعديل بيانات، أو وصول للسيرفر
+مكتوبة بالاسم وسببها في نفس الجدول.
 
 ## القوالب: دي النقطة
 
@@ -266,6 +284,11 @@ site, not an attack platform.
 one and refuses anything that could hurt the operator: no absolute URLs, no path traversal, no POST,
 no regular expressions, no short explanations. The CVE library is generated from the NVD API v2 and
 CISA KEV by `scripts/sync-cve.mjs`, not typed by hand.
+
+**Mapped to the standards, not to a feature list.** `docs/owasp-coverage.md` maps all 104 OWASP
+WSTG v4.2 tests and the ASVS 4.0.3 chapters: each one is covered, partially covered with the gap
+named, not covered with a reason, or out of scope with a reason. The map is generated from
+`docs/coverage.json` and CI fails when a new check is not mapped to it, so it cannot rot.
 
 **Accuracy before coverage.** Before release the scanner ran against 16 targets and every finding
 was checked by hand: 288 findings became 165 and the 47 known false positives were removed, all by

@@ -7,6 +7,7 @@ export const USAGE = `مِرصاد — فاحص أمني للمواقع، قرا
   mirsad scan <url> [خيارات]      فحص موقع وإنتاج تقرير
   mirsad checks                   عرض كل الفحوص المتاحة
   mirsad cve <CVE-ID>             استعلام مباشر عن ثغرة من NVD + CISA KEV
+  mirsad coverage                 ملخص تغطية OWASP WSTG و ASVS
   mirsad --help                   المساعدة
   mirsad --version                الإصدار
 
@@ -68,7 +69,7 @@ export function parseArgs(argv) {
   // The command is the first bare word, and only if it is a known command.
   // Anything else bare is the target.
   let command = 'help';
-  if (args[0] === 'scan' || args[0] === 'checks' || args[0] === 'cve') {
+  if (['scan', 'checks', 'cve', 'coverage'].includes(args[0])) {
     command = args.shift();
   } else if (args.length && !args[0].startsWith('-')) {
     command = 'scan';

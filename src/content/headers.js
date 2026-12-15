@@ -390,34 +390,6 @@ export const headersContent = {
     verify: 'curl -sI https://موقعك | grep -i permissions-policy، واتأكد إن المميزات اللي الموقع محتاجها فعلاً مش مقفولة.',
     references: ['https://developer.mozilla.org/docs/Web/HTTP/Headers/Permissions-Policy']
   },
-  'headers.coop.missing': {
-    title: 'Cross-Origin-Opener-Policy غير موجودة',
-    severity: 'info',
-    category: 'headers',
-    explain: 'COOP بتفصل نافذة موقعك عن أي نافذة تانية فتحتها. بتمنع موقع تاني من إنه يمسك مرجع لنافذتك.',
-    risk: 'في حالات نادرة، موقع يفتح صفحتك ويستخدم مرجع النافذة في هجمات على المتصفح (Spectre وما شابه).',
-    fix: {
-      nginx: nginxHeader('Cross-Origin-Opener-Policy', 'same-origin'),
-      apache: apacheHeader('Cross-Origin-Opener-Policy', 'same-origin'),
-      netlify: netlifyHeader('Cross-Origin-Opener-Policy', 'same-origin')
-    },
-    verify: 'لو بتستخدم تسجيل دخول بـ popup (Google أو غيره) اختبرها بعد التغيير: COOP ممكن يقطع الرسائل بين النافذتين.',
-    references: ['https://developer.mozilla.org/docs/Web/HTTP/Headers/Cross-Origin-Opener-Policy']
-  },
-  'headers.corp.missing': {
-    title: 'Cross-Origin-Resource-Policy غير موجودة',
-    severity: 'info',
-    category: 'headers',
-    explain: 'CORP بتحدد مين يقدر يحمّل ملفات موقعك من مواقع تانية. من غيرها أي موقع يقدر يعرض صورك أو ملفاتك.',
-    risk: 'مواقع تانية بتستخدم ملفاتك ومحتواك، وأحياناً في سياق بيضر سمعتك.',
-    fix: {
-      nginx: nginxHeader('Cross-Origin-Resource-Policy', 'same-origin'),
-      apache: apacheHeader('Cross-Origin-Resource-Policy', 'same-origin'),
-      netlify: netlifyHeader('Cross-Origin-Resource-Policy', 'same-origin')
-    },
-    verify: 'لو عندك CDN أو ملفات بتتشارك مع دومين تاني، متحطهاش same-origin قبل ما تتأكد إنها مش هتتكسر.',
-    references: ['https://developer.mozilla.org/docs/Web/HTTP/Headers/Cross-Origin-Resource-Policy']
-  },
   'headers.https.redirect-missing': {
     title: 'HTTP مش بيحوّل لـ HTTPS',
     severity: 'high',

@@ -67,6 +67,19 @@ export const secretsContent = {
     verify: 'Stripe ثم Developers ثم API keys: pk_live موجود ومش سري، وsk_live مش موجود في أي ملف منزّل للمتصفح.',
     references: ['https://stripe.com/docs/keys']
   },
+  'secrets.supabase.publishable': {
+    title: 'مفتاح Supabase عام في الكود (طبيعي)',
+    severity: 'info',
+    category: 'secrets',
+    explain:
+      'المفتاح ({{masked}}) من نوع sb_publishable، وده مفتاح مصمم إنه يبقى في المتصفح. وجوده مش تسريب.',
+    risk: 'مفيش خطر من المفتاح نفسه. الخطر الحقيقي لو سياسات RLS مش مفعّلة على الجداول، لأن المفتاح العام بيقرا اللي السياسات بتسمح بيه.',
+    fix: {
+      app: 'سيب المفتاح العام في الواجهة، وتأكد إن RLS مفعّلة على كل جدول: من Supabase ثم Authentication ثم Policies. ولو عندك جدول مفيهوش سياسة، اقفله.'
+    },
+    verify: 'من المتصفح بمفتاح anon، جرّب تقرا جدول حساس: لازم يرجّع صفر صفوف. ولو رجّع بيانات، يبقى RLS مش مفعّلة.',
+    references: ['https://supabase.com/docs/guides/api/api-keys']
+  },
   'secrets.supabase.service-role': {
     title: 'مفتاح Supabase بدور service_role ظاهر',
     severity: 'critical',

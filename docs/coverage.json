@@ -1,0 +1,1083 @@
+{
+  "$comment": "خريطة تغطية OWASP WSTG v4.2 و ASVS 4.0.3. بتتولد منها docs/owasp-coverage.md. أي فحص جديد لازم يتربط ببند هنا.",
+  "standards": {
+    "wstg": "OWASP WSTG v4.2",
+    "asvs": "OWASP ASVS 4.0.3"
+  },
+  "items": [
+    {
+      "id": "WSTG-INFO-01",
+      "group": "WSTG-INFO",
+      "title_ar": "البحث في محركات البحث وكشف المعلومات المنشورة",
+      "status": "not-covered",
+      "reason": "بيحتاج بحث OSINT في محركات البحث ومصادر خارجية، مش طلبات على الموقع. مكانه أداة استطلاع مش فاحص."
+    },
+    {
+      "id": "WSTG-INFO-02",
+      "group": "WSTG-INFO",
+      "title_ar": "بصمة السيرفر",
+      "status": "covered",
+      "checks": [
+        "info.server-version",
+        "info.powered-by"
+      ]
+    },
+    {
+      "id": "WSTG-INFO-03",
+      "group": "WSTG-INFO",
+      "title_ar": "مراجعة ملفات السيرفر الوصفية (robots، sitemap، security.txt)",
+      "status": "partial",
+      "checks": [
+        "paths.security-txt.missing",
+        "paths.admin.panel"
+      ],
+      "reason": "بيتقرا robots.txt ويحترمه، وبيتفحص security.txt. sitemap.xml بيتجاب كمسار بس، مش بيتحلل كخريطة."
+    },
+    {
+      "id": "WSTG-INFO-04",
+      "group": "WSTG-INFO",
+      "title_ar": "تعداد التطبيقات على نفس السيرفر",
+      "status": "partial",
+      "checks": [
+        "related"
+      ],
+      "reason": "فيه جرد للنطاقات المرتبطة من سجلات الشهادات. تعداد الـ virtual hosts على نفس العنوان مش موجود."
+    },
+    {
+      "id": "WSTG-INFO-05",
+      "group": "WSTG-INFO",
+      "title_ar": "مراجعة محتوى الصفحات والمفاتيح المسرّبة في الأصول",
+      "status": "covered",
+      "checks": [
+        "info.meta-generator",
+        "secrets.aws.access-key",
+        "secrets.openai.key",
+        "secrets.anthropic.key",
+        "secrets.stripe.secret-key",
+        "secrets.stripe.publishable",
+        "secrets.supabase.service-role",
+        "secrets.supabase.secret-key",
+        "secrets.supabase.publishable",
+        "secrets.github.token",
+        "secrets.slack.token",
+        "secrets.google.api-key",
+        "secrets.private-key"
+      ],
+      "note": "بيقرا وسم generator، ويفحص حزم الجافاسكريبت والسكربتات المدمجة بحثاً عن مفاتيح بأنماط معروفة، ومقنّعة في التقرير. تعليقات HTML اللي فيها ملاحظات مطورين مش بتتحلل."
+    },
+    {
+      "id": "WSTG-INFO-06",
+      "group": "WSTG-INFO",
+      "title_ar": "تحديد نقاط الدخول",
+      "status": "covered",
+      "checks": [
+        "crawl"
+      ]
+    },
+    {
+      "id": "WSTG-INFO-07",
+      "group": "WSTG-INFO",
+      "title_ar": "رسم مسارات التنفيذ",
+      "status": "partial",
+      "checks": [
+        "crawl"
+      ],
+      "reason": "الزحف بيوصل 10 صفحات بعمق 2. موقع كبير بيتقص، والتقرير بيقول كده."
+    },
+    {
+      "id": "WSTG-INFO-08",
+      "group": "WSTG-INFO",
+      "title_ar": "بصمة إطار العمل",
+      "status": "covered",
+      "checks": [
+        "info.powered-by",
+        "info.framework-version",
+        "cve"
+      ]
+    },
+    {
+      "id": "WSTG-INFO-09",
+      "group": "WSTG-INFO",
+      "title_ar": "بصمة التطبيق نفسه",
+      "status": "partial",
+      "checks": [
+        "cve",
+        "wp.version.detected"
+      ],
+      "reason": "التقنيات والإصدارات بتتقرا من ترويسات وملفات. البصمة الاعتمادية الكاملة (سلوك، أخطاء، ترتيب) مش موجودة."
+    },
+    {
+      "id": "WSTG-INFO-10",
+      "group": "WSTG-INFO",
+      "title_ar": "رسم بنية التطبيق",
+      "status": "partial",
+      "checks": [
+        "crawl",
+        "related"
+      ],
+      "reason": "خريطة صفحات ونماذج. مفيش رسم للخدمات الخلفية أو العلاقات بين المكونات."
+    },
+    {
+      "id": "WSTG-CONF-01",
+      "group": "WSTG-CONF",
+      "title_ar": "إعداد البنية التحتية للشبكة",
+      "status": "not-covered",
+      "reason": "محتاج وصول للسيرفر أو للشبكة من جوه."
+    },
+    {
+      "id": "WSTG-CONF-02",
+      "group": "WSTG-CONF",
+      "title_ar": "إعداد منصة التطبيق والترويسات الأمنية",
+      "status": "covered",
+      "checks": [
+        "info.server-version",
+        "info.powered-by",
+        "info.framework-version",
+        "info.verbose-error",
+        "paths.debug.endpoint",
+        "headers.csp.missing",
+        "headers.csp.report-only",
+        "headers.csp.no-script-directive",
+        "headers.csp.unsafe-inline",
+        "headers.csp.unsafe-eval",
+        "headers.csp.wildcard",
+        "headers.csp.data-script",
+        "headers.csp.no-object-src",
+        "headers.csp.no-base-uri",
+        "headers.csp.no-upgrade-insecure",
+        "headers.nosniff.missing",
+        "headers.referrer.missing",
+        "headers.referrer.unsafe",
+        "headers.permissions-policy.missing"
+      ],
+      "note": "الترويسات الأمنية بجودتها (سياسة CSP نفسها، مش وجودها)، وإصدارات ظاهرة، ورسائل خطأ مفصلة، ونقاط تشخيص مفتوحة."
+    },
+    {
+      "id": "WSTG-CONF-03",
+      "group": "WSTG-CONF",
+      "title_ar": "معالجة امتدادات الملفات",
+      "status": "partial",
+      "checks": [
+        "paths.sourcemap.exposed",
+        "paths.backup.exposed",
+        "paths.ds-store.exposed",
+        "paths.svn.exposed",
+        "paths.phpinfo.exposed",
+        "paths.directory-listing"
+      ],
+      "reason": "امتدادات حساسة معروفة بس. سلوك السيرفر مع امتدادات غريبة (مثل .php.jpg) محتاج رفع ملفات."
+    },
+    {
+      "id": "WSTG-CONF-04",
+      "group": "WSTG-CONF",
+      "title_ar": "ملفات النسخ الاحتياطي والملفات المرجعية",
+      "status": "covered",
+      "checks": [
+        "paths.backup.exposed",
+        "paths.git.exposed",
+        "paths.env.exposed",
+        "paths.svn.exposed",
+        "paths.ds-store.exposed",
+        "discovery.path.sensitive",
+        "discovery.path.found"
+      ]
+    },
+    {
+      "id": "WSTG-CONF-05",
+      "group": "WSTG-CONF",
+      "title_ar": "واجهات الإدارة",
+      "status": "partial",
+      "checks": [
+        "paths.admin.panel",
+        "wp.readme.exposed",
+        "wp.xmlrpc.enabled",
+        "wp.rest-api.open",
+        "paths.phpinfo.exposed",
+        "paths.directory-listing"
+      ],
+      "reason": "بيقول إن لوحة إدارة موجودة ومتاحة. جودة الحماية نفسها (كلمة مرور، 2FA) مش بتتفحص."
+    },
+    {
+      "id": "WSTG-CONF-06",
+      "group": "WSTG-CONF",
+      "title_ar": "طرق HTTP المسموحة",
+      "status": "not-covered",
+      "reason": "الأداة بتبعت GET و HEAD بس بالتصميم. فحص OPTIONS و TRACE والطرق الغريبة مش موجود؛ إضافته طلب واحد لكل مسار ومش خطرة، وموجودة على الخريطة."
+    },
+    {
+      "id": "WSTG-CONF-07",
+      "group": "WSTG-CONF",
+      "title_ar": "HSTS — إجبار المتصفح على HTTPS",
+      "status": "covered",
+      "checks": [
+        "headers.hsts.missing",
+        "headers.hsts.disabled",
+        "headers.hsts.max-age-short",
+        "headers.hsts.no-subdomains",
+        "headers.hsts.no-preload"
+      ]
+    },
+    {
+      "id": "WSTG-CONF-08",
+      "group": "WSTG-CONF",
+      "title_ar": "سياسة النطاقات المتقاطعة (crossdomain.xml)",
+      "status": "covered",
+      "checks": [
+        "paths.crossdomain.permissive"
+      ]
+    },
+    {
+      "id": "WSTG-CONF-09",
+      "group": "WSTG-CONF",
+      "title_ar": "صلاحيات الملفات",
+      "status": "not-covered",
+      "reason": "محتاج وصول للسيرفر أو للشبكة من جوه."
+    },
+    {
+      "id": "WSTG-CONF-10",
+      "group": "WSTG-CONF",
+      "title_ar": "الاستيلاء على النطاقات الفرعية",
+      "status": "not-covered",
+      "reason": "بيحتاج تحليل سجلات CNAME وقاعدة بصمات لمزوّدي الاستضافة. الأداة بتحل A و AAAA بس، ووجود نطاق لا يحل إلى عنوان بيتقال كملاحظة مش كنتيجة."
+    },
+    {
+      "id": "WSTG-IDNT-01",
+      "group": "WSTG-IDNT",
+      "title_ar": "تعريف الأدوار والصلاحيات",
+      "status": "not-covered",
+      "reason": "محتاج جلسة مسجّلة أو حساب، والأداة مش بتسجّل دخول ولا بتنشئ حسابات."
+    },
+    {
+      "id": "WSTG-IDNT-02",
+      "group": "WSTG-IDNT",
+      "title_ar": "تسجيل المستخدمين",
+      "status": "not-covered",
+      "reason": "بيغيّر بيانات على السيرفر، ومش من حق أداة فحص. محتاج جلسة مسجّلة أو حساب، والأداة مش بتسجّل دخول ولا بتنشئ حسابات."
+    },
+    {
+      "id": "WSTG-IDNT-03",
+      "group": "WSTG-IDNT",
+      "title_ar": "إنشاء الحسابات وتخصيصها",
+      "status": "not-covered",
+      "reason": "محتاج جلسة مسجّلة أو حساب، والأداة مش بتسجّل دخول ولا بتنشئ حسابات."
+    },
+    {
+      "id": "WSTG-IDNT-04",
+      "group": "WSTG-IDNT",
+      "title_ar": "تعداد الحسابات وأسماء المستخدمين",
+      "status": "partial",
+      "checks": [
+        "wp.user-enumeration.json",
+        "wp.user-enumeration.author"
+      ],
+      "reason": "تعداد المستخدمين مغطى في WordPress من مسارين. التعداد العام (رسائل تسجيل الدخول، فروق التوقيت) محتاج تجربة تسجيل دخول."
+    },
+    {
+      "id": "WSTG-IDNT-05",
+      "group": "WSTG-IDNT",
+      "title_ar": "سياسة أسماء المستخدمين",
+      "status": "not-covered",
+      "reason": "محتاج جلسة مسجّلة أو حساب، والأداة مش بتسجّل دخول ولا بتنشئ حسابات."
+    },
+    {
+      "id": "WSTG-ATHN-01",
+      "group": "WSTG-ATHN",
+      "title_ar": "نقل بيانات الدخول على قناة مشفرة",
+      "status": "partial",
+      "checks": [
+        "headers.https.redirect-missing",
+        "cookies.secure.missing",
+        "assets.form.insecure"
+      ],
+      "reason": "بيتأكد إن الموقع بيحوّل لـ HTTPS وإن النماذج مش بتبعت على http. مش بيجرّب تسجيل دخول فعلي."
+    },
+    {
+      "id": "WSTG-ATHN-02",
+      "group": "WSTG-ATHN",
+      "title_ar": "كلمات المرور الافتراضية",
+      "status": "out-of-scope",
+      "reason": "تجربة كلمات مرور = تخمين. ممنوع في الأداة دي."
+    },
+    {
+      "id": "WSTG-ATHN-03",
+      "group": "WSTG-ATHN",
+      "title_ar": "قفل الحساب بعد المحاولات",
+      "status": "out-of-scope",
+      "reason": "بيحتاج محاولات دخول فاشلة متكررة."
+    },
+    {
+      "id": "WSTG-ATHN-04",
+      "group": "WSTG-ATHN",
+      "title_ar": "تجاوز مخطط المصادقة",
+      "status": "out-of-scope",
+      "reason": "محتاج جلسة مسجّلة أو حساب، والأداة مش بتسجّل دخول ولا بتنشئ حسابات."
+    },
+    {
+      "id": "WSTG-ATHN-05",
+      "group": "WSTG-ATHN",
+      "title_ar": "خاصية تذكر كلمة المرور",
+      "status": "partial",
+      "checks": [
+        "cookies.lifetime.long",
+        "cookies.httponly.missing"
+      ],
+      "reason": "عمر الكوكيز وخصائصها بس. منطق التجديد والتحقق مش بيتفحص."
+    },
+    {
+      "id": "WSTG-ATHN-06",
+      "group": "WSTG-ATHN",
+      "title_ar": "تخزين المتصفح لبيانات الدخول",
+      "status": "not-covered",
+      "reason": "بيحتاج تنفيذ جافاسكريبت في المتصفح وقراءة الكاش، وده محتاج متصفح مأتمت مش فاحص HTTP."
+    },
+    {
+      "id": "WSTG-ATHN-07",
+      "group": "WSTG-ATHN",
+      "title_ar": "سياسة كلمة المرور",
+      "status": "out-of-scope",
+      "reason": "محتاج جلسة مسجّلة أو حساب، والأداة مش بتسجّل دخول ولا بتنشئ حسابات."
+    },
+    {
+      "id": "WSTG-ATHN-08",
+      "group": "WSTG-ATHN",
+      "title_ar": "أسئلة الأمان",
+      "status": "out-of-scope",
+      "reason": "محتاج جلسة مسجّلة أو حساب، والأداة مش بتسجّل دخول ولا بتنشئ حسابات."
+    },
+    {
+      "id": "WSTG-ATHN-09",
+      "group": "WSTG-ATHN",
+      "title_ar": "إعادة تعيين كلمة المرور",
+      "status": "out-of-scope",
+      "reason": "محتاج جلسة مسجّلة أو حساب، والأداة مش بتسجّل دخول ولا بتنشئ حسابات. وبيغيّر حالة الحساب."
+    },
+    {
+      "id": "WSTG-ATHN-10",
+      "group": "WSTG-ATHN",
+      "title_ar": "قنوات مصادقة أضعف",
+      "status": "out-of-scope",
+      "reason": "محتاج جلسة مسجّلة أو حساب، والأداة مش بتسجّل دخول ولا بتنشئ حسابات."
+    },
+    {
+      "id": "WSTG-ATHZ-01",
+      "group": "WSTG-ATHZ",
+      "title_ar": "تجاوز المسار وتضمين الملفات",
+      "status": "out-of-scope",
+      "reason": "بيحتاج حقن مسارات (../) في الطلبات، والأداة بتطلب مسارات ثابتة بس."
+    },
+    {
+      "id": "WSTG-ATHZ-02",
+      "group": "WSTG-ATHZ",
+      "title_ar": "تجاوز مخطط الصلاحيات",
+      "status": "out-of-scope",
+      "reason": "محتاج جلسة مسجّلة أو حساب، والأداة مش بتسجّل دخول ولا بتنشئ حسابات."
+    },
+    {
+      "id": "WSTG-ATHZ-03",
+      "group": "WSTG-ATHZ",
+      "title_ar": "تصعيد الامتيازات",
+      "status": "out-of-scope",
+      "reason": "محتاج جلسة مسجّلة أو حساب، والأداة مش بتسجّل دخول ولا بتنشئ حسابات."
+    },
+    {
+      "id": "WSTG-ATHZ-04",
+      "group": "WSTG-ATHZ",
+      "title_ar": "الوصول المباشر لكائنات غير مصرّح بها (IDOR)",
+      "status": "partial",
+      "checks": [
+        "crawl"
+      ],
+      "reason": "الخريطة بتعلّم المعرّفات الرقمية المتسلسلة وتكتب السؤال. التأكيد محتاج حسابين ومقارنة، وده شغل بشري."
+    },
+    {
+      "id": "WSTG-SESS-01",
+      "group": "WSTG-SESS",
+      "title_ar": "مخطط إدارة الجلسة",
+      "status": "partial",
+      "checks": [
+        "cookies.secure.missing",
+        "cookies.httponly.missing",
+        "cookies.samesite.missing"
+      ],
+      "reason": "خصائص الكوكيز بس. توليد المعرّف نفسه وعشوائيته مش بيتفحصوا."
+    },
+    {
+      "id": "WSTG-SESS-02",
+      "group": "WSTG-SESS",
+      "title_ar": "خصائص كوكيز الجلسة",
+      "status": "covered",
+      "checks": [
+        "cookies.secure.missing",
+        "cookies.httponly.missing",
+        "cookies.samesite.missing",
+        "cookies.samesite.none-insecure",
+        "cookies.lifetime.long"
+      ]
+    },
+    {
+      "id": "WSTG-SESS-03",
+      "group": "WSTG-SESS",
+      "title_ar": "تثبيت الجلسة",
+      "status": "out-of-scope",
+      "reason": "محتاج جلسة مسجّلة أو حساب، والأداة مش بتسجّل دخول ولا بتنشئ حسابات."
+    },
+    {
+      "id": "WSTG-SESS-04",
+      "group": "WSTG-SESS",
+      "title_ar": "متغيرات الجلسة المكشوفة",
+      "status": "out-of-scope",
+      "reason": "محتاج جلسة مسجّلة أو حساب، والأداة مش بتسجّل دخول ولا بتنشئ حسابات."
+    },
+    {
+      "id": "WSTG-SESS-05",
+      "group": "WSTG-SESS",
+      "title_ar": "تزوير الطلبات عبر المواقع (CSRF)",
+      "status": "partial",
+      "checks": [
+        "cookies.samesite.missing",
+        "crawl"
+      ],
+      "reason": "بيتحقق من SameSite ومن وجود توكن في الفورمات، وبيعلّم الفورمات اللي مفيهاش. التأكيد محتاج إرسال طلب من أصل تاني بجلسة حقيقية."
+    },
+    {
+      "id": "WSTG-SESS-06",
+      "group": "WSTG-SESS",
+      "title_ar": "وظيفة تسجيل الخروج",
+      "status": "out-of-scope",
+      "reason": "محتاج جلسة مسجّلة أو حساب، والأداة مش بتسجّل دخول ولا بتنشئ حسابات."
+    },
+    {
+      "id": "WSTG-SESS-07",
+      "group": "WSTG-SESS",
+      "title_ar": "مدة انتهاء الجلسة",
+      "status": "partial",
+      "checks": [
+        "cookies.lifetime.long"
+      ],
+      "reason": "عمر الكوكي المعلن. انتهاء الجلسة على السيرفر مش ظاهر من بره."
+    },
+    {
+      "id": "WSTG-SESS-08",
+      "group": "WSTG-SESS",
+      "title_ar": "ارتباك الجلسة (session puzzling)",
+      "status": "out-of-scope",
+      "reason": "محتاج جلسة مسجّلة أو حساب، والأداة مش بتسجّل دخول ولا بتنشئ حسابات."
+    },
+    {
+      "id": "WSTG-SESS-09",
+      "group": "WSTG-SESS",
+      "title_ar": "اختطاف الجلسة",
+      "status": "partial",
+      "checks": [
+        "cookies.secure.missing",
+        "cookies.httponly.missing",
+        "headers.https.redirect-missing"
+      ],
+      "reason": "العوامل اللي بتسهّل الاختطاف (كوكي غير محمية، HTTP مفتوح). الاختطاف نفسه مش بيتجرّب."
+    },
+    {
+      "id": "WSTG-INPV-01",
+      "group": "WSTG-INPV",
+      "title_ar": "XSS المنعكس",
+      "status": "out-of-scope",
+      "reason": "محتاج إرسال payloads بتعدّل الطلب، والأداة قراءة فقط بالتصميم."
+    },
+    {
+      "id": "WSTG-INPV-02",
+      "group": "WSTG-INPV",
+      "title_ar": "XSS المخزّن",
+      "status": "out-of-scope",
+      "reason": "محتاج إرسال payloads بتعدّل الطلب، والأداة قراءة فقط بالتصميم."
+    },
+    {
+      "id": "WSTG-INPV-03",
+      "group": "WSTG-INPV",
+      "title_ar": "التلاعب بطريقة HTTP",
+      "status": "not-covered",
+      "reason": "نفس سبب WSTG-CONF-06: الأداة بتبعت GET و HEAD بس. فحص الطرق على مسار واحد إضافة صغيرة ومكتوبة في الخريطة."
+    },
+    {
+      "id": "WSTG-INPV-04",
+      "group": "WSTG-INPV",
+      "title_ar": "تلوث معاملات HTTP",
+      "status": "out-of-scope",
+      "reason": "محتاج إرسال payloads بتعدّل الطلب، والأداة قراءة فقط بالتصميم."
+    },
+    {
+      "id": "WSTG-INPV-05",
+      "group": "WSTG-INPV",
+      "title_ar": "حقن SQL",
+      "status": "partial",
+      "checks": [
+        "active.sqli.error",
+        "active.sqli.boolean",
+        "active.summary"
+      ],
+      "reason": "كشف فقط: خطأ قاعدة بيانات بعد علامة تنصيص، وفرق بين شرط صحيح وشرط خاطئ. مفيش استخراج بيانات، والنوع الأعمى الزمني مش مغطى. مقفول افتراضياً وبيحتاج تفويض صريح."
+    },
+    {
+      "id": "WSTG-INPV-06",
+      "group": "WSTG-INPV",
+      "title_ar": "حقن LDAP",
+      "status": "out-of-scope",
+      "reason": "محتاج إرسال payloads بتعدّل الطلب، والأداة قراءة فقط بالتصميم."
+    },
+    {
+      "id": "WSTG-INPV-07",
+      "group": "WSTG-INPV",
+      "title_ar": "حقن XML",
+      "status": "out-of-scope",
+      "reason": "محتاج إرسال payloads بتعدّل الطلب، والأداة قراءة فقط بالتصميم."
+    },
+    {
+      "id": "WSTG-INPV-08",
+      "group": "WSTG-INPV",
+      "title_ar": "حقن SSI",
+      "status": "out-of-scope",
+      "reason": "محتاج إرسال payloads بتعدّل الطلب، والأداة قراءة فقط بالتصميم."
+    },
+    {
+      "id": "WSTG-INPV-09",
+      "group": "WSTG-INPV",
+      "title_ar": "حقن XPath",
+      "status": "out-of-scope",
+      "reason": "محتاج إرسال payloads بتعدّل الطلب، والأداة قراءة فقط بالتصميم."
+    },
+    {
+      "id": "WSTG-INPV-10",
+      "group": "WSTG-INPV",
+      "title_ar": "حقن IMAP و SMTP",
+      "status": "out-of-scope",
+      "reason": "محتاج إرسال payloads بتعدّل الطلب، والأداة قراءة فقط بالتصميم."
+    },
+    {
+      "id": "WSTG-INPV-11",
+      "group": "WSTG-INPV",
+      "title_ar": "حقن الكود",
+      "status": "out-of-scope",
+      "reason": "محتاج إرسال payloads بتعدّل الطلب، والأداة قراءة فقط بالتصميم."
+    },
+    {
+      "id": "WSTG-INPV-12",
+      "group": "WSTG-INPV",
+      "title_ar": "حقن الأوامر",
+      "status": "out-of-scope",
+      "reason": "محتاج إرسال payloads بتعدّل الطلب، والأداة قراءة فقط بالتصميم."
+    },
+    {
+      "id": "WSTG-INPV-13",
+      "group": "WSTG-INPV",
+      "title_ar": "ثغرة نص التنسيق (format string)",
+      "status": "out-of-scope",
+      "reason": "محتاج إرسال payloads بتعدّل الطلب، والأداة قراءة فقط بالتصميم."
+    },
+    {
+      "id": "WSTG-INPV-14",
+      "group": "WSTG-INPV",
+      "title_ar": "الثغرات المتأخرة (incubated)",
+      "status": "out-of-scope",
+      "reason": "محتاجة تخزين payload وتشغيله بعدين، وده تغيير حالة على السيرفر."
+    },
+    {
+      "id": "WSTG-INPV-15",
+      "group": "WSTG-INPV",
+      "title_ar": "تقسيم وتهريب طلبات HTTP",
+      "status": "out-of-scope",
+      "reason": "بيحتاج طلبات مشوّهة عمداً، وممكن تأثر على وسطاء في النص."
+    },
+    {
+      "id": "WSTG-INPV-16",
+      "group": "WSTG-INPV",
+      "title_ar": "حقن ORM",
+      "status": "out-of-scope",
+      "reason": "محتاج إرسال payloads بتعدّل الطلب، والأداة قراءة فقط بالتصميم."
+    },
+    {
+      "id": "WSTG-INPV-17",
+      "group": "WSTG-INPV",
+      "title_ar": "XXE — حقن كيانات خارجية في XML",
+      "status": "out-of-scope",
+      "reason": "محتاج إرسال payloads بتعدّل الطلب، والأداة قراءة فقط بالتصميم."
+    },
+    {
+      "id": "WSTG-ERRH-01",
+      "group": "WSTG-ERRH",
+      "title_ar": "رسائل الخطأ",
+      "status": "covered",
+      "checks": [
+        "info.verbose-error"
+      ]
+    },
+    {
+      "id": "WSTG-ERRH-02",
+      "group": "WSTG-ERRH",
+      "title_ar": "تتبع المكدس (stack traces)",
+      "status": "covered",
+      "checks": [
+        "info.verbose-error"
+      ]
+    },
+    {
+      "id": "WSTG-CRYP-01",
+      "group": "WSTG-CRYP",
+      "title_ar": "إعداد TLS",
+      "status": "covered",
+      "checks": [
+        "tls.cert.untrusted",
+        "tls.cert.expired",
+        "tls.cert.expiring",
+        "tls.protocol.legacy",
+        "tls.protocol.weak-negotiated",
+        "tls.cipher.weak",
+        "tls.https.unavailable",
+        "headers.https.redirect-missing"
+      ]
+    },
+    {
+      "id": "WSTG-CRYP-02",
+      "group": "WSTG-CRYP",
+      "title_ar": "هجوم padding oracle",
+      "status": "not-covered",
+      "reason": "بيحتاج تعديل ciphertext وإعادة إرساله آلاف المرات. ده تعديل على البيانات مش قراءة."
+    },
+    {
+      "id": "WSTG-CRYP-03",
+      "group": "WSTG-CRYP",
+      "title_ar": "بيانات حساسة على قناة غير مشفرة",
+      "status": "partial",
+      "checks": [
+        "assets.mixed-content",
+        "assets.form.insecure",
+        "headers.https.redirect-missing"
+      ],
+      "reason": "بيتحقق من الموارد والنماذج على http. محتوى الرد نفسه مش بيتحلل لبيانات حساسة."
+    },
+    {
+      "id": "WSTG-CRYP-04",
+      "group": "WSTG-CRYP",
+      "title_ar": "تشفير ضعيف",
+      "status": "partial",
+      "checks": [
+        "tls.cipher.weak"
+      ],
+      "reason": "حزم TLS الضعيفة بس. تشفير البيانات جوه التطبيق (هاش، مفاتيح) مش ظاهر من بره."
+    },
+    {
+      "id": "WSTG-BUSL-01",
+      "group": "WSTG-BUSL",
+      "title_ar": "التحقق من صحة بيانات منطق العمل",
+      "status": "partial",
+      "checks": [
+        "crawl"
+      ],
+      "reason": "بيعلّم الحقول اللي جاية من المتصفح (سعر، دور، معرّف) ويسأل السؤال. الحكم محتاج مراجعة بشرية."
+    },
+    {
+      "id": "WSTG-BUSL-02",
+      "group": "WSTG-BUSL",
+      "title_ar": "القدرة على تزوير الطلبات",
+      "status": "partial",
+      "checks": [
+        "crawl"
+      ],
+      "reason": "نفس السبب: خريطة وحقول مخفية، مش تأكيد."
+    },
+    {
+      "id": "WSTG-BUSL-03",
+      "group": "WSTG-BUSL",
+      "title_ar": "فحص السلامة (integrity)",
+      "status": "partial",
+      "checks": [
+        "crawl",
+        "assets.sri.missing"
+      ],
+      "reason": "SRI للسكربتات، وحقول مخفية في النماذج. تحقق السلامة على السيرفر مش ظاهر."
+    },
+    {
+      "id": "WSTG-BUSL-04",
+      "group": "WSTG-BUSL",
+      "title_ar": "توقيت العملية",
+      "status": "out-of-scope",
+      "reason": "بيحتاج إعادة تنفيذ العملية بترتيب ووقت مختلفين."
+    },
+    {
+      "id": "WSTG-BUSL-05",
+      "group": "WSTG-BUSL",
+      "title_ar": "عدد مرات استخدام الوظيفة",
+      "status": "out-of-scope",
+      "reason": "بيحتاج تنفيذ العملية فعلياً أكثر من مرة."
+    },
+    {
+      "id": "WSTG-BUSL-06",
+      "group": "WSTG-BUSL",
+      "title_ar": "الالتفاف على سير العمل",
+      "status": "out-of-scope",
+      "reason": "بيحتاج تنفيذ خطوات العملية وتخطيها."
+    },
+    {
+      "id": "WSTG-BUSL-07",
+      "group": "WSTG-BUSL",
+      "title_ar": "الحماية من إساءة استخدام التطبيق",
+      "status": "partial",
+      "checks": [
+        "discovery.waf-stopped"
+      ],
+      "reason": "الأداة بتلاحظ وجود WAF لما توقف الفحص. تغطية الحماية نفسها مش قابلة للقياس من بره."
+    },
+    {
+      "id": "WSTG-BUSL-08",
+      "group": "WSTG-BUSL",
+      "title_ar": "رفع ملفات بأنواع غير متوقعة",
+      "status": "out-of-scope",
+      "reason": "بيغيّر بيانات على السيرفر، ومش من حق أداة فحص."
+    },
+    {
+      "id": "WSTG-BUSL-09",
+      "group": "WSTG-BUSL",
+      "title_ar": "رفع ملفات ضارة",
+      "status": "out-of-scope",
+      "reason": "بيغيّر بيانات على السيرفر، ومش من حق أداة فحص."
+    },
+    {
+      "id": "WSTG-CLNT-01",
+      "group": "WSTG-CLNT",
+      "title_ar": "XSS في DOM",
+      "status": "not-covered",
+      "reason": "بيحتاج تشغيل جافاسكريبت الصفحة وتحليل مسارات الـ sink، وده محتاج متصفح مأتمت."
+    },
+    {
+      "id": "WSTG-CLNT-02",
+      "group": "WSTG-CLNT",
+      "title_ar": "تنفيذ جافاسكريبت",
+      "status": "out-of-scope",
+      "reason": "محتاج إرسال payloads بتعدّل الطلب، والأداة قراءة فقط بالتصميم."
+    },
+    {
+      "id": "WSTG-CLNT-03",
+      "group": "WSTG-CLNT",
+      "title_ar": "حقن HTML",
+      "status": "out-of-scope",
+      "reason": "محتاج إرسال payloads بتعدّل الطلب، والأداة قراءة فقط بالتصميم."
+    },
+    {
+      "id": "WSTG-CLNT-04",
+      "group": "WSTG-CLNT",
+      "title_ar": "إعادة توجيه من جانب العميل",
+      "status": "not-covered",
+      "reason": "بيحتاج قراءة السكربتات وتحليل مسارات الـ redirect، وده تحليل كود مش فحص HTTP."
+    },
+    {
+      "id": "WSTG-CLNT-05",
+      "group": "WSTG-CLNT",
+      "title_ar": "حقن CSS",
+      "status": "out-of-scope",
+      "reason": "محتاج إرسال payloads بتعدّل الطلب، والأداة قراءة فقط بالتصميم."
+    },
+    {
+      "id": "WSTG-CLNT-06",
+      "group": "WSTG-CLNT",
+      "title_ar": "التلاعب بالموارد",
+      "status": "partial",
+      "checks": [
+        "assets.sri.missing"
+      ],
+      "reason": "بيتحقق من SRI للسكربتات الخارجية. تغيير المورد نفسه مش بيتجرّب."
+    },
+    {
+      "id": "WSTG-CLNT-07",
+      "group": "WSTG-CLNT",
+      "title_ar": "مشاركة الموارد عبر الأصول (CORS)",
+      "status": "covered",
+      "checks": [
+        "cors.origin-reflected",
+        "cors.origin-null",
+        "cors.wildcard-credentials",
+        "cors.wildcard"
+      ]
+    },
+    {
+      "id": "WSTG-CLNT-08",
+      "group": "WSTG-CLNT",
+      "title_ar": "Flash عبر المواقع",
+      "status": "partial",
+      "checks": [
+        "paths.crossdomain.permissive"
+      ],
+      "reason": "ملف crossdomain.xml بس. Flash نفسه مش موجود في المتصفحات الحديثة."
+    },
+    {
+      "id": "WSTG-CLNT-09",
+      "group": "WSTG-CLNT",
+      "title_ar": "clickjacking",
+      "status": "covered",
+      "checks": [
+        "headers.frame.missing",
+        "headers.xfo.invalid",
+        "headers.csp.no-frame-ancestors"
+      ]
+    },
+    {
+      "id": "WSTG-CLNT-10",
+      "group": "WSTG-CLNT",
+      "title_ar": "WebSockets",
+      "status": "not-covered",
+      "reason": "الأداة مش بتفتح WebSocket. إضافته ممكنة، وموجودة على الخريطة."
+    },
+    {
+      "id": "WSTG-CLNT-11",
+      "group": "WSTG-CLNT",
+      "title_ar": "التراسل بين النوافذ (postMessage)",
+      "status": "not-covered",
+      "reason": "بيحتاج تنفيذ جافاسكريبت ومراقبة الرسائل في المتصفح."
+    },
+    {
+      "id": "WSTG-CLNT-12",
+      "group": "WSTG-CLNT",
+      "title_ar": "تخزين المتصفح",
+      "status": "not-covered",
+      "reason": "بيحتاج تنفيذ جافاسكريبت وقراءة localStorage و IndexedDB."
+    },
+    {
+      "id": "WSTG-CLNT-13",
+      "group": "WSTG-CLNT",
+      "title_ar": "تضمين السكربتات عبر المواقع",
+      "status": "partial",
+      "checks": [
+        "assets.sri.missing"
+      ],
+      "reason": "SRI بيمنع التضمين غير المتوقع. تحليل JSONP مش موجود."
+    },
+    {
+      "id": "WSTG-CLNT-14",
+      "group": "WSTG-CLNT",
+      "title_ar": "التبويب العكسي (reverse tabnabbing)",
+      "status": "not-covered",
+      "reason": "بيحتاج تحليل خصائص rel في كل الروابط. إضافته سهلة ومكتوبة في الخريطة."
+    },
+    {
+      "id": "WSTG-APIT-01",
+      "group": "WSTG-APIT",
+      "title_ar": "استطلاع واجهات API",
+      "status": "partial",
+      "checks": [
+        "crawl",
+        "discovery.path.found"
+      ],
+      "reason": "مسارات API الشائعة بتتفحص من القايمة، والزحف بيلاقي روابط. توثيق الـ API الكامل مش بيتجاب."
+    },
+    {
+      "id": "WSTG-APIT-02",
+      "group": "WSTG-APIT",
+      "title_ar": "صلاحيات على مستوى الكائن (BOLA)",
+      "status": "out-of-scope",
+      "reason": "محتاج جلسة مسجّلة أو حساب، والأداة مش بتسجّل دخول ولا بتنشئ حسابات."
+    },
+    {
+      "id": "WSTG-APIT-03",
+      "group": "WSTG-APIT",
+      "title_ar": "صلاحيات على مستوى الوظيفة (BFLA)",
+      "status": "out-of-scope",
+      "reason": "محتاج جلسة مسجّلة أو حساب، والأداة مش بتسجّل دخول ولا بتنشئ حسابات."
+    },
+    {
+      "id": "MIRSAD-EMAIL-01",
+      "group": "MIRSAD-EMAIL",
+      "title_ar": "SPF — مين مسموح له يبعت بريد باسم النطاق",
+      "status": "covered",
+      "checks": [
+        "email.spf.missing",
+        "email.spf.permissive",
+        "email.spf.multiple",
+        "email.spf.no-all",
+        "email.spf.too-many-lookups",
+        "email.spf.parent-policy"
+      ]
+    },
+    {
+      "id": "MIRSAD-EMAIL-02",
+      "group": "MIRSAD-EMAIL",
+      "title_ar": "DMARC — السياسة لما SPF أو DKIM يفشل",
+      "status": "covered",
+      "checks": [
+        "email.dmarc.missing",
+        "email.dmarc.policy-none",
+        "email.dmarc.no-reporting",
+        "email.dmarc.no-subdomain-policy",
+        "email.dmarc.parent-policy"
+      ]
+    },
+    {
+      "id": "MIRSAD-EMAIL-03",
+      "group": "MIRSAD-EMAIL",
+      "title_ar": "DKIM — توقيع الرسائل الصادرة",
+      "status": "partial",
+      "checks": [
+        "email.dmarc.missing"
+      ],
+      "reason": "بيتأكد إن DKIM مش بيظهر في المحددات الشائعة، وده مش دليل على غيابه. اكتشاف المحدد الحقيقي محتاج مزوّد البريد أو ترويسة رسالة."
+    },
+    {
+      "id": "MIRSAD-EMAIL-04",
+      "group": "MIRSAD-EMAIL",
+      "title_ar": "DNSSEC — توقيع ردود DNS",
+      "status": "covered",
+      "checks": [
+        "email.dnssec.missing"
+      ]
+    },
+    {
+      "id": "MIRSAD-PORTS-01",
+      "group": "MIRSAD-EMAIL",
+      "title_ar": "منافذ مفتوحة على الإنترنت",
+      "status": "covered",
+      "checks": [
+        "ports.open.high-risk",
+        "ports.open.other"
+      ],
+      "note": "اتصال TCP واحد لكل منفذ من قايمة قصيرة معلنة. مش بديل عن nmap، ومكتوب كده في التقرير."
+    },
+    {
+      "id": "MIRSAD-EXTRA-01",
+      "group": "MIRSAD-EXTRA",
+      "title_ar": "جرد النطاقات المرتبطة (مصادر سلبية)",
+      "status": "covered",
+      "checks": [
+        "related"
+      ],
+      "note": "سجلات شهادات و DNS عام، من غير تخمين ومن غير اتصال بالنطاقات إلا بطلب صريح."
+    },
+    {
+      "id": "MIRSAD-EXTRA-02",
+      "group": "MIRSAD-EXTRA",
+      "title_ar": "مطابقة ثغرات معروفة بالإصدار (CVE)",
+      "status": "covered",
+      "checks": [
+        "cve"
+      ],
+      "note": "مكتبة مختارة مولّدة من NVD و CISA KEV. بتطابق بس لما الإصدار يتقري فعلاً."
+    }
+  ],
+  "asvs": [
+    {
+      "id": "V1 Architecture",
+      "status": "partial",
+      "checks": [
+        "related",
+        "info.server-version"
+      ],
+      "note": "الأداة بتشوف الطبقة الخارجية بس: بصمة، ونطاقات مرتبطة. التصميم الداخلي محتاج مراجعة كود."
+    },
+    {
+      "id": "V2 Authentication",
+      "status": "out-of-scope",
+      "reason": "محتاج جلسة مسجّلة أو حساب، والأداة مش بتسجّل دخول ولا بتنشئ حسابات."
+    },
+    {
+      "id": "V3 Session Management",
+      "status": "partial",
+      "checks": [
+        "cookies.secure.missing",
+        "cookies.httponly.missing",
+        "cookies.samesite.missing",
+        "cookies.lifetime.long"
+      ],
+      "note": "خصائص الكوكيز بس، من غير جلسة حقيقية."
+    },
+    {
+      "id": "V4 Access Control",
+      "status": "out-of-scope",
+      "reason": "محتاج جلسة مسجّلة أو حساب، والأداة مش بتسجّل دخول ولا بتنشئ حسابات."
+    },
+    {
+      "id": "V5 Validation, Sanitisation, Encoding",
+      "status": "partial",
+      "checks": [
+        "active.sqli.error",
+        "active.sqli.boolean"
+      ],
+      "note": "كشف حقن SQL بس، بتفويض صريح. XSS والحقن التاني خارج النطاق."
+    },
+    {
+      "id": "V6 Stored Cryptography",
+      "status": "out-of-scope",
+      "reason": "تشفير البيانات المخزّنة محتاج وصول لقاعدة البيانات أو للكود."
+    },
+    {
+      "id": "V7 Error Handling and Logging",
+      "status": "partial",
+      "checks": [
+        "info.verbose-error"
+      ],
+      "note": "رسائل الخطأ الظاهرة للمستخدم. جودة اللوج نفسه مش ظاهرة من بره."
+    },
+    {
+      "id": "V8 Data Protection",
+      "status": "partial",
+      "checks": [
+        "cookies.secure.missing",
+        "assets.mixed-content",
+        "headers.referrer.unsafe"
+      ],
+      "note": "حماية البيانات في النقل والكوكيز. تصنيف البيانات وحفظها مش ظاهر."
+    },
+    {
+      "id": "V9 Communication",
+      "status": "covered",
+      "checks": [
+        "tls.cert.untrusted",
+        "tls.protocol.legacy",
+        "tls.cipher.weak",
+        "headers.hsts.missing",
+        "headers.https.redirect-missing",
+        "assets.mixed-content"
+      ]
+    },
+    {
+      "id": "V10 Malicious Code",
+      "status": "not-covered",
+      "reason": "كشف الكود الضار محتاج تحليل الملفات نفسها، مش طلبات HTTP."
+    },
+    {
+      "id": "V11 Business Logic",
+      "status": "partial",
+      "checks": [
+        "crawl"
+      ],
+      "note": "خريطة أسئلة بس. الحكم محتاج إنسان."
+    },
+    {
+      "id": "V12 Files and Resources",
+      "status": "partial",
+      "checks": [
+        "paths.backup.exposed",
+        "paths.git.exposed",
+        "paths.env.exposed",
+        "paths.sourcemap.exposed"
+      ],
+      "note": "الملفات المكشوفة اللي ليها مسار معروف. رفع الملفات خارج النطاق."
+    },
+    {
+      "id": "V13 API and Web Service",
+      "status": "partial",
+      "checks": [
+        "cors.origin-reflected",
+        "cors.origin-null",
+        "cors.wildcard-credentials"
+      ],
+      "note": "CORS ومسارات API شائعة. صلاحيات الـ API محتاجة حسابات."
+    },
+    {
+      "id": "V14 Configuration",
+      "status": "covered",
+      "checks": [
+        "headers.csp.missing",
+        "headers.nosniff.missing",
+        "headers.referrer.missing",
+        "headers.permissions-policy.missing",
+        "paths.debug.endpoint",
+        "paths.directory-listing",
+        "info.powered-by"
+      ]
+    }
+  ]
+}

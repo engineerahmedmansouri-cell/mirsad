@@ -15,6 +15,12 @@
 // price from the browser, an exposed .env, an exposed .git/HEAD, and two public
 // API keys that are not secrets. Nothing here is a live target: the report is
 // generated once, committed, and served as a file.
+//
+//   node scripts/build-demo.mjs --check
+//
+// rebuilds the report in memory and fails when the committed copy no longer
+// matches the fixture. That is the CI guard: the demo cannot go stale, because a
+// fixture change without a rebuild breaks the build.
 
 import { createServer } from 'node:http';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
@@ -89,32 +95,86 @@ const result = await scan(target, {
 await new Promise((resolve) => server.close(() => resolve(undefined)));
 
 // The demo must not carry the loopback address around: a visitor should see a
-// plausible site, not 127.0.0.1.
+// plausible site, not 127.0.0.1:39481. The port is random on every run, so this
+// also has to be total: one missed string makes the committed report differ from
+// a fresh build for no reason.
 const host = 'shop.example';
-const replace = (value) =>
-  typeof value === 'string' ? value.split(target).join('https://' + host + '/').split(target.replace(/\/$/, '')).join('https://' + host) : value;
+const origin = target.replace(/\/$/, '');
+const demoUrl = 'https://' + host;
 
-result.meta.target = replace(result.meta.target);
-result.meta.host = host;
-result.meta.finalUrl = replace(result.meta.finalUrl);
-result.notes = result.notes.map(replace).filter((note) => !note.includes('منفذ'));
-for (const finding of result.findings) {
-  finding.evidence = replace(finding.evidence);
-  if (finding.fix) {
-    for (const key of Object.keys(finding.fix)) finding.fix[key] = replace(finding.fix[key]);
+/** @param {any} value @returns {any} */
+function relabel(value) {
+  if (typeof value === 'string') {
+    return value.split(target).join(demoUrl + '/').split(origin).join(demoUrl);
   }
+  if (Array.isArray(value)) return value.map(relabel);
+  if (value && typeof value === 'object') {
+    /** @type {Record<string, any>} */
+    const out = {};
+    for (const [key, inner] of Object.entries(value)) out[key] = relabel(inner);
+    return out;
+  }
+  return value;
+}
+
+const demo = relabel(result);
+demo.meta.host = host;
+demo.notes = demo.notes.filter((note) => !note.includes('المنافذ'));
+
+const DEMO_JS = join(ROOT, 'web/demo-report.js');
+const DEMO_HTML = join(ROOT, 'web/demo-report.html');
+
+// Timing and request counts move between runs and say nothing about the fixture.
+// The check ignores them; the committed file keeps what the run actually saw.
+const VOLATILE = ['startedAt', 'finishedAt', 'durationMs', 'requests', 'failedRequests'];
+const stable = (value) => {
+  const copy = JSON.parse(JSON.stringify(value));
+  for (const key of VOLATILE) delete copy.meta?.[key];
+  return JSON.stringify(copy, null, 2);
+};
+
+if (process.argv.includes('--check')) {
+  let committed = '';
+  try {
+    const file = await readFile(DEMO_JS, 'utf8');
+    committed = file.slice(file.indexOf('{'), file.lastIndexOf('}') + 1);
+  } catch {
+    console.error('مفيش تقرير تجريبي متسجل. شغّل: node scripts/build-demo.mjs');
+    process.exitCode = 1;
+    process.exit();
+  }
+
+  const fresh = JSON.parse(stable(demo));
+  let existing;
+  try {
+    existing = JSON.parse(committed);
+  } catch {
+    console.error('التقرير المتسجل مش JSON صالح. أعد توليده: node scripts/build-demo.mjs');
+    process.exitCode = 1;
+    process.exit();
+  }
+
+  if (stable(existing) !== stable(fresh)) {
+    console.error('التقرير التجريبي المتسجل مش مطابق للموقع التجريبي الحالي.');
+    console.error('أعد توليده: node scripts/build-demo.mjs');
+    process.exitCode = 1;
+    process.exit();
+  }
+
+  console.log('✓ التقرير التجريبي مطابق للموقع التجريبي (' + demo.findings.length + ' نتيجة)');
+  process.exit();
 }
 
 await mkdir(join(ROOT, 'web'), { recursive: true });
 await writeFile(
   join(ROOT, 'web/demo-report.js'),
   '// تقرير تجريبي مولّد. لتحديثه: node scripts/build-demo.mjs\nexport const demoReport = ' +
-    JSON.stringify(result, null, 2) +
+    JSON.stringify(demo, null, 2) +
     ';\n',
   'utf8'
 );
-await writeFile(join(ROOT, 'web/demo-report.html'), renderHtmlReport(result), 'utf8');
+await writeFile(join(ROOT, 'web/demo-report.html'), renderHtmlReport(demo), 'utf8');
 
 console.log(
-  'اتكتب: web/demo-report.js و web/demo-report.html — ' + result.findings.length + ' نتيجة، التقدير ' + result.summary.grade
+  'اتكتب: web/demo-report.js و web/demo-report.html — ' + demo.findings.length + ' نتيجة، التقدير ' + demo.summary.grade
 );

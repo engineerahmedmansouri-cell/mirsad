@@ -4,9 +4,9 @@ export const demoReport = {
     "target": "https://shop.example/",
     "host": "shop.example",
     "finalUrl": "https://shop.example/",
-    "startedAt": "2026-12-15T13:43:43.286Z",
-    "finishedAt": "2026-12-15T13:43:55.404Z",
-    "durationMs": 12118,
+    "startedAt": "2026-12-15T13:45:24.873Z",
+    "finishedAt": "2026-12-15T13:45:36.999Z",
+    "durationMs": 12126,
     "requests": 260,
     "failedRequests": 0,
     "requestsPerSecond": 20,
@@ -276,21 +276,21 @@ export const demoReport = {
     "endpoints": [
       {
         "method": "GET",
-        "path": "http://127.0.0.1:33071/",
+        "path": "https://shop.example/",
         "type": "link",
         "params": [],
         "stateChanging": false
       },
       {
         "method": "GET",
-        "path": "http://127.0.0.1:33071/about.html",
+        "path": "https://shop.example/about.html",
         "type": "link",
         "params": [],
         "stateChanging": false
       },
       {
         "method": "POST",
-        "path": "http://127.0.0.1:33071/order.php",
+        "path": "https://shop.example/order.php",
         "type": "form",
         "params": [
           "price",
@@ -301,7 +301,7 @@ export const demoReport = {
       },
       {
         "method": "GET",
-        "path": "http://127.0.0.1:33071/product.html",
+        "path": "https://shop.example/product.html",
         "type": "link",
         "params": [
           "id"
@@ -314,7 +314,7 @@ export const demoReport = {
         "id": "logic.sequential-id",
         "title": "معرّف رقمي في العنوان",
         "detail": "المعامل id قيمته رقم متسلسل. لو الأرقام دي متتالية، أي حد يقدر يجرّب اللي جنبها.",
-        "endpoint": "http://127.0.0.1:33071/product.html",
+        "endpoint": "https://shop.example/product.html",
         "questions": [
           "هل السيرفر بيتحقق إن المستخدم الحالي مسموح له بالمعرّف ده؟",
           "لو غيّرت الرقم في العنوان، بتشوف بيانات حد تاني؟ (جرّب بحسابين تجريبيين)",
@@ -325,7 +325,7 @@ export const demoReport = {
         "id": "logic.money-from-client",
         "title": "حقل مبلغ أو سعر جاي من المتصفح",
         "detail": "الفورم بيبعت price. لو السيرفر بياخد الرقم ده زي ما هو، المشتري بيقدر يغيّره.",
-        "endpoint": "http://127.0.0.1:33071/order.php",
+        "endpoint": "https://shop.example/order.php",
         "questions": [
           "هل السيرفر بيحسب السعر من بياناته هو (المنتج والكمية)، ولا بياخد الرقم من الطلب؟",
           "جرّب تعديل الرقم في الطلب بـ Burp أو devtools: هل السعر اتغيّر في الحفظ؟",
@@ -336,7 +336,7 @@ export const demoReport = {
         "id": "logic.hidden-fields",
         "title": "حقول مخفية بتتحكم في القرار",
         "detail": "الفورم فيه 1 حقل مخفي (price). الحقول دي مش سر — أي حد يفتح devtools بيشوفها ويعدّلها.",
-        "endpoint": "http://127.0.0.1:33071/order.php",
+        "endpoint": "https://shop.example/order.php",
         "questions": [
           "أي حقل مخفي بيأثر على السعر أو الصلاحية أو الحالة؟ لازم يتحقق على السيرفر.",
           "هل الحقل المخفي بيستخدم كتوقيع (hash) للتحقق من عدم التعديل؟"
@@ -346,7 +346,7 @@ export const demoReport = {
         "id": "logic.no-csrf-token",
         "title": "فورم POST بدون توكن CSRF",
         "detail": "مفيش حقل توكن في الفورم. لو الموقع بيعتمد على الكوكيز بس، موقع تاني يقدر يبعت الفورم باسم المستخدم.",
-        "endpoint": "http://127.0.0.1:33071/order.php",
+        "endpoint": "https://shop.example/order.php",
         "questions": [
           "هل الحماية من CSRF موجودة في ترويسة (SameSite=Lax/Strict) بدل التوكن؟",
           "جرّب ترسل نفس الطلب من صفحة على دومين تاني (بدون كوكيز) — هل اتنفذ؟"
@@ -356,7 +356,7 @@ export const demoReport = {
         "id": "logic.frontend-validation",
         "title": "تحقق من المدخلات في الواجهة بس",
         "detail": "الفورم فيه حقول required/pattern. دي بتوقف المستخدم العادي، ومش بتمنع أي حد بيبعت الطلب مباشرة.",
-        "endpoint": "http://127.0.0.1:33071/order.php",
+        "endpoint": "https://shop.example/order.php",
         "questions": [
           "هل السيرفر بيرفض نفس القيم الغلط لو اتبعتت مباشرة (بدون المتصفح)؟",
           "جرّب تبعت قيمة فاضية أو نص في حقل رقمي: هل اترفضت؟"
@@ -375,7 +375,7 @@ export const demoReport = {
       "technology": "jquery",
       "label": "jQuery",
       "version": "3.4.1",
-      "evidence": "http://127.0.0.1:33071/assets/jquery-3.4.1.min.js"
+      "evidence": "https://shop.example/assets/jquery-3.4.1.min.js"
     }
   ],
   "robots": {

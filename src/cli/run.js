@@ -3,6 +3,7 @@
 import { writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readFile } from 'node:fs/promises';
 import { createInterface } from 'node:readline/promises';
 import { parseArgs, USAGE } from './args.js';
 import { VERSION } from '../version.js';
@@ -124,6 +125,53 @@ export async function run(argv, streams = {}) {
       }
       stdout.write('\n');
     }
+    return 0;
+  }
+
+  if (parsed.command === 'coverage') {
+    const file = fileURLToPath(new URL('../../docs/coverage.json', import.meta.url));
+    let data;
+    try {
+      data = JSON.parse(await readFile(file, 'utf8'));
+    } catch {
+      stderr.write('  مفيش ملف تغطية. شغّل: npm run coverage\n');
+      return 2;
+    }
+    const statusAr = { covered: 'مغطى', partial: 'جزئي', 'not-covered': 'غير مغطى', 'out-of-scope': 'خارج النطاق' };
+    const counts = { covered: 0, partial: 0, 'not-covered': 0, 'out-of-scope': 0 };
+    const groups = new Map();
+    for (const item of data.items || []) {
+      counts[item.status] = (counts[item.status] || 0) + 1;
+      if (!groups.has(item.group)) groups.set(item.group, { covered: 0, partial: 0, 'not-covered': 0, 'out-of-scope': 0, n: 0 });
+      const row = groups.get(item.group);
+      row.n += 1;
+      row[item.status] += 1;
+    }
+    stdout.write('\n  تغطية ' + (data.standards?.wstg || 'WSTG') + ' — ' + (data.items || []).length + ' بند\n\n');
+    for (const [group, row] of groups) {
+      stdout.write(
+        '  ' +
+          group.padEnd(14) +
+          String(row.n).padStart(3) +
+          ' بند — مغطى ' +
+          row.covered +
+          '، جزئي ' +
+          row.partial +
+          '، غير مغطى ' +
+          row['not-covered'] +
+          '، خارج النطاق ' +
+          row['out-of-scope'] +
+          '\n'
+      );
+    }
+    stdout.write(
+      '\n  الإجمالي: ' +
+        Object.entries(counts)
+          .map(([status, n]) => statusAr[status] + ' ' + n)
+          .join('، ') +
+        '\n'
+    );
+    stdout.write('  التفاصيل الكاملة، والسبب في كل بند مستثنى: docs/owasp-coverage.md\n\n');
     return 0;
   }
 

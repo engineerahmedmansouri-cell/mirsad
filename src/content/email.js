@@ -144,20 +144,6 @@ export const emailContent = {
     verify: 'dig TXT _dmarc.موقعك +short لازم يظهر sp=. واختبر نطاق فرعي مش مستخدم في البريد: لازم يترفض.',
     references: ['https://datatracker.ietf.org/doc/html/rfc7489#section-6.3']
   },
-  'email.dkim.not-found': {
-    title: 'لم يتم العثور على سجل DKIM في المحددات الشائعة',
-    severity: 'info',
-    category: 'email',
-    explain:
-      'تم تجربة المحددات الشائعة ({{selectors}}) ومفيش سجل DKIM في أي منها. ده مش دليل إن DKIM مش موجود: المحدد ممكن يكون اسم مخصص.',
-    risk: 'لو DKIM فعلاً مش مضبوط، الرسايل بتبقى معتمدة على SPF وحده، وأي تحويل (forward) بيكسر SPF.',
-    fix: {
-      app: 'من لوحة مزوّد البريد، فعّل DKIM وانسخ السجل (بيبقى بالشكل: selector._domainkey) على DNS. بعدها لو المحدد غريب، اكتبه في إعدادات mirsad.',
-      cloudflare: 'DNS ثم Add record: Type=TXT، Name=<selector>._domainkey، Content=v=DKIM1; k=rsa; p=<المفتاح العام>'
-    },
-    verify: 'ابعت إيميل لنفسك على Gmail وافتح Show original: لازم تلاقي dkim=pass مع اسم المحدد.',
-    references: ['https://datatracker.ietf.org/doc/html/rfc6376']
-  },
   'email.dnssec.missing': {
     title: 'DNSSEC غير مفعّل',
     severity: 'info',

@@ -33,14 +33,17 @@ jobs:
       - name: Unit and integration tests
         run: npm test
 
-      - name: Build the demo report from the bundled fixture
-        run: npm run build:demo
+      - name: The committed demo report matches the bundled fixture
+        run: node scripts/build-demo.mjs --check
 
       - name: Build the single-file browser page
         run: npm run build:web
 
       - name: The CLI starts and lists its checks
         run: node bin/mirsad.js checks > /dev/null
+
+      - name: The OWASP coverage map is complete and current
+        run: node scripts/build-coverage.mjs --check
 
       - name: The templates all validate
         run: node --test test/templates.test.js
