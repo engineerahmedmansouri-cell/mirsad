@@ -69,6 +69,7 @@ node bin/mirsad.js checks
 | `wordpress` | تعداد المستخدمين، readme.html، XML-RPC، REST API |
 | `cve` | مطابقة إصدارات التقنيات المكتشفة مع مكتبة CVEs |
 | `crawl` | زحف وخريطة الموقع وأسئلة المراجعة اليدوية |
+| `related` | جرد النطاقات المرتبطة من سجلات الشهادات و DNS عام (سلبي، من غير تخمين) |
 | `active` | كشف حقن SQL (مقفول افتراضياً، ومحتاج تفويض صريح) |
 
 ## القوالب: دي النقطة
@@ -121,6 +122,22 @@ node bin/mirsad.js cve CVE-2021-41773     # استعلام مباشر عن ثغ�
 
 القسم ده في التقرير **مش نتائج**، ومكتوب فيه كده صريح. الأداة مش بتقرا كود السيرفر، فمش ممكن
 تحكم لو السعر بيتحقق ولا لأ. اللي تعمله إنها تشاور على المكان الصح وتسأل السؤال الصح.
+
+## النطاقات المرتبطة
+
+```bash
+node bin/mirsad.js scan https://example.com --related            # جرد بس، من غير أي اتصال
+node bin/mirsad.js scan https://example.com --related-scan       # جرد + فحص خفيف لأول 5 أسماء
+```
+
+`--related` بيجمع أسماء النطاقات الفرعية من مصادر سلبية بس: سجلات الشهادات العامة (كل شهادة
+بتتصدر بتسجّل اسمها علن) وبيانات DNS عامة. مفيش تخمين أسماء بكلمة، ومفيش محاولة نقل منطقة
+DNS (AXFR)، ومفيش أي اتصال بالأسماء دي. البحث محصور في اسم النطاق اللي انت حددته، مش النطاق
+الأساسي المسجّل — عشان موقع على استضافة مشتركة ميسحبش جيران صاحبه.
+
+الجرد بيظهر في التقرير كجدول منفصل عن النتائج: العناوين، حالة HTTPS، عنوان الصفحة، وملاحظات.
+وجود نطاق مش مشكلة، وغيابه مش دليل على إنه مش موجود — عشان كده القسم ده مش نتائج ومش داخل في
+التقدير. الفحص الخفيف بيشتغل بس لما تطلبه بـ `--related-scan`، وبحد أقصى 5 أسماء افتراضياً.
 
 ## الوحدة النشطة (كشف حقن)
 
@@ -198,7 +215,8 @@ node bin/mirsad.js scan https://example.com --html report.html --json report.jso
 No dependencies. Node 20 or newer. The report is one self-contained HTML file with no JavaScript and
 no external assets, so it can be emailed to a client as-is.
 
-**What it checks:** security headers and CSP quality, TLS and certificate posture, cookie flags,
+**What it checks:** related hosts (passive certificate transparency and public DNS, inventory only),
+security headers and CSP quality, TLS and certificate posture, cookie flags,
 exposed paths (.git, .env, backups, source maps, debug endpoints), secrets in shipped JavaScript
 (masked, never printed whole), CORS misconfiguration, clickjacking, information disclosure, mixed
 content and SRI, SPF/DMARC/DKIM/DNSSEC, common ports, WordPress specifics, a curated CVE library
