@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test (node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['20', '22']
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: Install
+        run: npm install --no-audit --no-fund
+
+      - name: Syntax check every module
+        run: node scripts/check-syntax.mjs
+
+      - name: Unit and integration tests
+        run: npm test
+
+      - name: Build the single-file browser page
+        run: npm run build:web
+
+      - name: The CLI starts and lists its checks
+        run: node bin/mirsad.js checks > /dev/null
+
+      - name: The templates all validate
+        run: node --test test/templates.test.js
+
+  library:
+    name: CVE library is well formed
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Every library entry has ranges and Arabic text
+        run: |
+          node -e "
+          const lib = require('./cve/library.json');
+          let bad = 0;
+          for (const entry of lib.entries) {
+            if (!Array.isArray(entry.ranges) || !entry.ranges.length) { console.error('no ranges: ' + entry.id); bad++; }
+            if (!entry.explain_ar || entry.explain_ar.length < 20) { console.error('no Arabic text: ' + entry.id); bad++; }
+            if (!/^CVE-\\d{4}-\\d+$/.test(entry.id)) { console.error('bad id: ' + entry.id); bad++; }
+          }
+          if (bad) process.exit(1);
+          console.log(lib.entries.length + ' entries ok');
+          "
