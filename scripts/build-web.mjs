@@ -110,7 +110,12 @@ function __require(id) {
   return module.exports;
 }`;
 
-  const script = runtime + '\n' + chunks.join('\n\n') + '\n__require(' + JSON.stringify('web/app.js') + ');\n';
+  const script = (runtime + '\n' + chunks.join('\n\n') + '\n__require(' + JSON.stringify('web/app.js') + ');\n')
+    // A module that mentions the closing script tag (a matcher, a code sample)
+    // would end the inline block early and dump source onto the page. The
+    // escaped form is the same character to JavaScript in both a string and a
+    // regex, and it cannot close the tag.
+    .replace(/<\/script/gi, '<\\/script');
 
   const html = await readFile(resolve(ROOT, 'web/index.html'), 'utf8');
   const bundled = html.replace(
