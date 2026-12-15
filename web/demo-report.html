@@ -100,7 +100,7 @@ table.map td[dir="ltr"] { font-family: ui-monospace, "Cascadia Mono", Consolas, 
   </div>
   <p class="target">الموقع: <span class="url">https://shop.example/</span></p>
   <div class="meta">
-    تاريخ الفحص: ١٥/١٢/٢٠٢٦، ٣:٤٥:٣٧ م —
+    تاريخ الفحص: ١٥/١٢/٢٠٢٦، ٩:١٦:٤٥ م —
     المدة: 12 ثانية —
     عدد الطلبات: 260
   </div>
@@ -417,17 +417,17 @@ Canonical: https://موقعك/.well-known/security.txt</pre></div></div>
   <div class="head">
     <span class="sev info">معلومة</span>
     <div>
-      <h3>secrets.supabase.publishable</h3>
-      <div class="cat">أخرى — <span dir="ltr">secrets.supabase.publishable</span></div>
+      <h3>مفتاح Supabase عام في الكود (طبيعي)</h3>
+      <div class="cat">مفاتيح مسرّبة — <span dir="ltr">secrets.supabase.publishable</span></div>
     </div>
   </div>
   <div class="body">
     <p class="evidence" dir="auto">مفتاح Supabase العام داخل https://shop.example/assets/app.js — sb_p••••••••0000</p>
-    <div class="block"><h4>يعني إيه</h4><p>لا يوجد شرح مسجل لهذا الفحص في الكتالوج. هذا خطأ في الأداة نفسها وليس في الموقع.</p></div>
-    
-    
-    
-    
+    <div class="block"><h4>يعني إيه</h4><p>المفتاح (sb_p••••••••0000) من نوع sb_publishable، وده مفتاح مصمم إنه يبقى في المتصفح. وجوده مش تسريب.</p></div>
+    <div class="block"><h4>الخطر</h4><p>مفيش خطر من المفتاح نفسه. الخطر الحقيقي لو سياسات RLS مش مفعّلة على الجداول، لأن المفتاح العام بيقرا اللي السياسات بتسمح بيه.</p></div>
+    <div class="block"><h4>الحل</h4><div class="stack"><div class="label">الكود / التطبيق</div><pre>سيب المفتاح العام في الواجهة، وتأكد إن RLS مفعّلة على كل جدول: من Supabase ثم Authentication ثم Policies. ولو عندك جدول مفيهوش سياسة، اقفله.</pre></div></div>
+    <div class="block"><h4>إزاي تتأكد إن الحل اشتغل</h4><p class="verify">من المتصفح بمفتاح anon، جرّب تقرا جدول حساس: لازم يرجّع صفر صفوف. ولو رجّع بيانات، يبقى RLS مش مفعّلة.</p></div>
+    <div class="refs">مراجع: <a href="https://supabase.com/docs/guides/api/api-keys" rel="noopener noreferrer">https://supabase.com/docs/guides/api/api-keys</a></div>
   </div>
 </article>
 
@@ -460,7 +460,7 @@ Canonical: https://موقعك/.well-known/security.txt</pre></div></div>
     حدود معروفة: تحليل HTML بيتم بتعابير نمطية مش بمحلّل كامل، فصفحة مكسورة عمداً ممكن تخفي عنها مورد.
     وفحص المسارات محترم لـ robots.txt، فالمسارات اللي الموقع مانع الزحف عليها مش مفحوصة.
   </p>
-  <p>تم إنشاء التقرير بواسطة مِرصاد 1.0.0 — أداة مفتوحة المصدر.</p>
+  <p>تم إنشاء التقرير بواسطة مِرصاد 1.2.0 — أداة مفتوحة المصدر.</p>
 </footer>
 </div>
 </body>

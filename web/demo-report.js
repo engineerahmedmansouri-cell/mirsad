@@ -4,13 +4,13 @@ export const demoReport = {
     "target": "https://shop.example/",
     "host": "shop.example",
     "finalUrl": "https://shop.example/",
-    "startedAt": "2026-12-15T13:45:24.873Z",
-    "finishedAt": "2026-12-15T13:45:36.999Z",
-    "durationMs": 12126,
+    "startedAt": "2026-12-15T19:16:33.632Z",
+    "finishedAt": "2026-12-15T19:16:45.743Z",
+    "durationMs": 12111,
     "requests": 260,
     "failedRequests": 0,
     "requestsPerSecond": 20,
-    "version": "1.1.2",
+    "version": "1.2.0",
     "activeModule": false,
     "templates": 7,
     "crawlPages": 3
@@ -256,15 +256,19 @@ export const demoReport = {
     },
     {
       "id": "secrets.supabase.publishable",
-      "title": "secrets.supabase.publishable",
+      "title": "مفتاح Supabase عام في الكود (طبيعي)",
       "severity": "info",
-      "category": "other",
+      "category": "secrets",
       "evidence": "مفتاح Supabase العام داخل https://shop.example/assets/app.js — sb_p••••••••0000",
-      "explain": "لا يوجد شرح مسجل لهذا الفحص في الكتالوج. هذا خطأ في الأداة نفسها وليس في الموقع.",
-      "risk": "",
-      "fix": {},
-      "verify": "",
-      "references": []
+      "explain": "المفتاح (sb_p••••••••0000) من نوع sb_publishable، وده مفتاح مصمم إنه يبقى في المتصفح. وجوده مش تسريب.",
+      "risk": "مفيش خطر من المفتاح نفسه. الخطر الحقيقي لو سياسات RLS مش مفعّلة على الجداول، لأن المفتاح العام بيقرا اللي السياسات بتسمح بيه.",
+      "fix": {
+        "app": "سيب المفتاح العام في الواجهة، وتأكد إن RLS مفعّلة على كل جدول: من Supabase ثم Authentication ثم Policies. ولو عندك جدول مفيهوش سياسة، اقفله."
+      },
+      "verify": "من المتصفح بمفتاح anon، جرّب تقرا جدول حساس: لازم يرجّع صفر صفوف. ولو رجّع بيانات، يبقى RLS مش مفعّلة.",
+      "references": [
+        "https://supabase.com/docs/guides/api/api-keys"
+      ]
     }
   ],
   "notes": [

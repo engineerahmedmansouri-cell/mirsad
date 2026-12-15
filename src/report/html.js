@@ -5,6 +5,7 @@
 import { escapeHtml, oneLine, truncate } from '../core/text.js';
 import { SEVERITY_AR, SEVERITIES } from '../core/severity.js';
 import { CATEGORIES, FIX_STACKS } from '../content/index.js';
+import { VERSION } from '../version.js';
 
 /**
  * @param {string} value
@@ -195,7 +196,7 @@ ${renderLogic(result.logic)}
     حدود معروفة: تحليل HTML بيتم بتعابير نمطية مش بمحلّل كامل، فصفحة مكسورة عمداً ممكن تخفي عنها مورد.
     وفحص المسارات محترم لـ robots.txt، فالمسارات اللي الموقع مانع الزحف عليها مش مفحوصة.
   </p>
-  <p>تم إنشاء التقرير بواسطة مِرصاد 1.0.0 — أداة مفتوحة المصدر.</p>
+  <p>تم إنشاء التقرير بواسطة مِرصاد ${VERSION} — أداة مفتوحة المصدر.</p>
 </footer>
 </div>
 </body>

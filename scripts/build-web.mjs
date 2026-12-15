@@ -15,6 +15,7 @@ import { dirname, resolve, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
+const pkg = JSON.parse(await readFile(resolve(ROOT, 'package.json'), 'utf8'));
 const ENTRY = resolve(ROOT, 'web/app.js');
 const OUT = resolve(ROOT, 'dist/mirsad-web.html');
 
@@ -117,7 +118,10 @@ function __require(id) {
     // regex, and it cannot close the tag.
     .replace(/<\/script/gi, '<\\/script');
 
-  const html = await readFile(resolve(ROOT, 'web/index.html'), 'utf8');
+  const source = await readFile(resolve(ROOT, 'web/index.html'), 'utf8');
+  // The page footer shows the version. package.json is the only place it lives,
+  // so the number is stamped here instead of being kept in the HTML by hand.
+  const html = source.replace(/(مِرصاد\s+)\d+\.\d+\.\d+/g, '$1' + pkg.version);
   const bundled = html.replace(
     /<script type="module" src="\.\/app\.js"><\/script>/,
     '<script>\n' + script + '</script>'
