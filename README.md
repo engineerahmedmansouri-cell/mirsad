@@ -1,0 +1,226 @@
+# مِرصاد — Mirsad
+
+فاحص أمني للمواقع بيقرا بس. بيطلع تقرير عربي جاهز تسلّمه لصاحب الموقع، وكل مشكلة فيه معاها
+شرحها وخطرها وكود الحل بتاعها.
+
+**[English version below ↓](#english)**
+
+---
+
+## المشكلة اللي بيحلها
+
+كل الأدوات الموجودة بتطلع نفس الحاجة: قايمة بالإنجليزي، كل سطر فيها "الترويسة دي ناقصة".
+صاحب الموقع بيقرا القايمة، ومش فاهم يعني إيه، ولا بيعرف يعمل إيه، فبيسيبها.
+
+مِرصاد بيبدأ من النقطة اللي كلهم بيقفوا عندها. كل نتيجة فيها أربع حاجات:
+
+1. **يعني إيه** — شرح بالعربي المفهوم، من غير مصطلحات.
+2. **الخطر** — إيه اللي يحصل فعلاً لو حد استغلها.
+3. **الحل** — كود جاهز للنسخ لـ nginx و Apache و Vercel و Netlify و Cloudflare، أو للكود نفسه.
+4. **إزاي تتأكد إن الحل اشتغل** — أمر واحد أو خطوة واحدة في المتصفح.
+
+![تقرير مِرصاد](docs/report.png)
+
+## التشغيل السريع
+
+محتاج Node 20 أو أحدث. مفيش أي مكتبة خارجية، ولا حتى مكتبة واحدة.
+
+```bash
+git clone https://github.com/engineerahmedmansouri-cell/mirsad.git
+cd mirsad
+node bin/mirsad.js scan https://example.com
+```
+
+هيكتب لك تقرير في الطرفية، وتقرير HTML كامل في `mirsad-report-<host>-<date>.html`.
+افتح الملف في أي متصفح، أو ابعته لصاحب الموقع زي ما هو: ملف واحد، مفيش صور ولا ملفات تانية.
+
+```bash
+# تقرير بالاسم اللي انت عايزه
+node bin/mirsad.js scan example.com --html report.html --json report.json
+
+# للـ CI: يرجّع كود خروج 1 لو فيه حاجة عالية أو أعلى
+node bin/mirsad.js scan https://example.com --fail-on high --sarif results.sarif
+
+# تقرير لـ Excel
+node bin/mirsad.js scan https://example.com --csv report.csv
+
+# فحص سريع للترويسات والشهادة بس
+node bin/mirsad.js scan https://example.com --only headers,tls,cookies
+
+# إيه كل الفحوص الموجودة؟
+node bin/mirsad.js checks
+```
+
+## بيفحص إيه
+
+| المجموعة | اللي بيتفحص |
+| --- | --- |
+| `headers` | CSP (جودة السياسة مش وجودها بس)، HSTS، الحماية من التضمين، nosniff، Referrer، Permissions-Policy، COOP، تحويل HTTP لـ HTTPS |
+| `tls` | صلاحية الشهادة وانتهاؤها، TLS 1.0/1.1، حزم التشفير الضعيفة، وتقدير حرفي للاتصال |
+| `cookies` | Secure و HttpOnly و SameSite والعمر الطويل |
+| `paths` | .git، .env، .svn، النسخ الاحتياطية، source maps، عرض المجلدات، phpinfo، نقاط التشخيص، security.txt |
+| `discovery` | قايمة مسارات مدمجة (أكتر من 200 مسار) مع مقارنة بصفحة الخطأ الحقيقية |
+| `ports` | 21 منفذ شائع، بفحص اتصال TCP واحد لكل منفذ |
+| `secrets` | مفاتيح AWS و Google و Stripe و Supabase و OpenAI و Anthropic و GitHub و Slack والمفاتيح الخاصة، ونصوص عشوائية عالية العشوائية — كلها مقنّعة في التقرير |
+| `cors` | عكس الـ Origin، قبول null، النجم مع credentials |
+| `info` | إصدارات السيرفر والإطار، ورسائل الخطأ المفصلة |
+| `assets` | محتوى مختلط، نماذج على http، سكربتات خارجية بدون SRI |
+| `email` | SPF و DMARC و DKIM و DNSSEC |
+| `wordpress` | تعداد المستخدمين، readme.html، XML-RPC، REST API |
+| `cve` | مطابقة إصدارات التقنيات المكتشفة مع مكتبة CVEs |
+| `crawl` | زحف وخريطة الموقع وأسئلة المراجعة اليدوية |
+| `active` | كشف حقن SQL (مقفول افتراضياً، ومحتاج تفويض صريح) |
+
+## القوالب: دي النقطة
+
+الفحوص مش قايمة ثابتة في الكود. كل فحص ملف JSON في `templates/`. عايز تضيف فحص؟ اكتب ملف، وشغّل الأداة.
+
+```json
+{
+  "id": "template.my-check",
+  "title": "ملف إعداد مكشوف",
+  "category": "paths",
+  "severity": "medium",
+  "request": { "method": "GET", "path": "/config.json" },
+  "match": { "status": [200], "bodyContains": ["\"apiKey\""], "bodyNotContains": ["<html"] },
+  "explain": "شرح المشكلة بالعربي.",
+  "risk": "الخطر.",
+  "fix": { "nginx": "deny all;", "app": "امسح الملف." },
+  "verify": "إزاي تتأكد."
+}
+```
+
+المحرّك بيرفض أي قالب فيه: مسار كامل لدومين تاني، أو `..`، أو POST، أو تعبير نمطي،
+أو شرح قصير، أو مفتاح مش معروف. السبب إن القوالب بتيجي من ناس بره المستودع، والتعبير النمطي
+من مصدر خارجي طريقة سهلة لتعليق الأداة على صفحة المهاجم. التفاصيل في `templates/README.md`.
+
+دي أهم حاجة في المشروع: الأداة اللي الناس تقدر توسّعها هي اللي بتعيش.
+
+## مكتبة CVE
+
+`cve/library.json` مش مكتوب بالإيد. `scripts/sync-cve.mjs` بيسحب كل ثغرة من **NVD API v2**
+(الخطورة، نطاق الإصدارات، المراجع) وبيعلّم اللي موجود في **CISA KEV** (يعني اتستغلت فعلياً)،
+وبيدمجها مع الشرح العربي اللي في `cve/watchlist.json`.
+
+```bash
+node scripts/sync-cve.mjs                 # تحديث المكتبة
+NVD_API_KEY=xxx node scripts/sync-cve.mjs # أسرع (NVD بيسمح 5 طلبات كل 30 ثانية بدون مفتاح)
+node bin/mirsad.js cve CVE-2021-41773     # استعلام مباشر عن ثغرة
+```
+
+المكتبة دي **مختارة ومتنامية**، مش محاولة لتغطية كل الثغرات. بتغطي التقنيات اللي موقع صغير
+بيشغّلها فعلاً: WordPress وبعض إضافاته، PHP، Apache، nginx، jQuery، Bootstrap، lodash، Moment.
+المطابقة بتحصل بس لما الإصدار يتقري فعلاً من الموقع. لو الموقع بيخفي إصداره، مفيش مطابقة —
+وده أفضل من إننا نخمّن ونطلع ثغرة غلط.
+
+## خريطة الموقع وأسئلة المراجعة
+
+`--crawl` (شغال افتراضياً) بيزحف لحد 10 صفحات، بيرسم الفورمات والمعاملات، وبيطلع قايمة أسئلة
+لمن بيفحص: هل السعر بيتحسب على السيرفر؟ هل الدور بيتحقق منه؟ هل المعرّف بتاع حد تاني بيتفتح؟
+هل العملية الحساسة ليها تأكيد؟
+
+القسم ده في التقرير **مش نتائج**، ومكتوب فيه كده صريح. الأداة مش بتقرا كود السيرفر، فمش ممكن
+تحكم لو السعر بيتحقق ولا لأ. اللي تعمله إنها تشاور على المكان الصح وتسأل السؤال الصح.
+
+## الوحدة النشطة (كشف حقن)
+
+مقفولة افتراضياً. مش هتشتغل غير لما تحدد النطاق بنفسه:
+
+```bash
+node bin/mirsad.js scan https://my-site.com --active --authorized-for my-site.com
+```
+
+قبل ما تشتغل بتطبع اللي هتعمله بالظبط، وبتستنى تأكيد. اللي بتعمله: علامة تنصيص واحدة، وزوج
+شروط منطقية (`AND 1=1` / `AND 1=2`) على معاملات موجودة في روابط الموقع نفسه — بحد أقصى 6 معاملات.
+اللي مش بتعمله: UNION، أوامر مكدسة، استخراج بيانات، كتابة، أو أي حاجة بتغيّر حالة.
+
+نتايجها احتمالية، والتقرير بيقول كده. اختلاف في الرد ممكن يكون بسبب كاش أو إعلان أو توكن عشوائي.
+
+## الأداة نفسها محمية
+
+أداة أمنية بتتقرا من ناس أمنيين، فالكود نفسه لازم يبقى سليم:
+
+- **الهدف بيتحقق ويتطبّع** قبل أي طلب: http/https بس، مفيش بيانات دخول في العنوان، ومفيش حروف تحكم.
+- **العناوين الخاصة والـ loopback محجوبة افتراضياً** — النطاق بيتحول لـ IP ويتفحص قبل الطلب. الحل في `--allow-private`.
+- **حد أقصى لحجم الرد والمهلة** لكل طلب، فسيرفر مش قادر يغرق الأداة.
+- **التحويلات بتتتبع بس على نفس النطاق**، وبحد أقصى 3 قفزات.
+- **حد للمعدل** لكل طلب (افتراضي 4 في الثانية) وحد للطلبات المتزامنة.
+- **robots.txt محترم** في فحص المسارات والزحف والقوالب. المسار اللي ممنوع بيتخطى، والتقرير بيقول كده.
+- **الأسرار مبتتكتبش كاملة** في أي مكان: التقرير بيوري أول 4 حروف وآخر 4 وبس.
+- **التقرير من غير جافاسكريبت خالص**، وكل حاجة جاية من الموقع بتتعمّل لها escape قبل ما تدخل HTML،
+  والحروف اللي بتقلب اتجاه النص العربي بتتشال.
+- **مفيش أي مكتبة خارجية**، فمفيش سلسلة توريد تتخترق.
+
+## هو بيحترم إيه ومش بيحترم إيه
+
+بيحترم: المواقع اللي بتملكها أو عندك إذن كتابي بفحصها. مش بيشتغل على غيرها.
+
+**اللي هو شاطر فيه:** تقرير عربي جاهز للتسليم، طبقة الحل والتحقق، قوالب يقدر أي حد يضيفها،
+مطابقة CVE من مصدر رسمي، وخريطة أسئلة للمراجعة اليدوية.
+
+**اللي بيسيبه لغيره، بمزاجه:**
+
+- **الاستغلال الكامل والـ payloads المتقدمة**: دي شغل أدوات زي Metasploit و sqlmap، ومكانها بيئة معمل مش موقع إنتاج.
+- **فحص المنافذ العميق وخدمات الشبكة**: الأداة بتفتح اتصال TCP على 21 منفذ وبس. اللي محتاج بصمة خدمة أو اكتشاف نظام تشغيل يستخدم nmap.
+- **الفحص الديناميكي التفاعلي الكامل** (زي ZAP أو Burp في وضع الهجوم): الأداة مش بتعدّل طلبات ولا بتعيد إرسالها بستة أشكال. الوحدة النشطة عندها كشف حقن محدود، ومكتوب إنه محدود.
+- **قاعدة ثغرات ضخمة لكل حاجة**: مكتبة الـ CVE مختارة ومتنامية، مش قاعدة بيانات.
+- **فحص كود التطبيق من جوه** (SAST): أداة تانية تماماً.
+- **تجاوز WAF أو إخفاء الهوية**: لو الموقع رد بمنع متكرر، الفحص بيوقف ويقولك.
+
+## على الخريطة
+
+- المزيد من قوالب CVE (WordPress plugins، Drupal، Joomla، Laravel، Next.js).
+- فحص أعمق لـ WordPress (إصدارات الإضافات والقوالب آلياً).
+- مقارنة نتايج فحصين وتقرير فرق (اتصلح / ظهر جديد).
+- كشف XSS المنعكس (نطاق محدود، بنفس بوابة الوحدة النشطة).
+- تصدير PDF.
+
+## المساهمة والترخيص
+
+اقرا `CONTRIBUTING.md`. للثغرات في الأداة نفسها: `SECURITY.md`.
+
+الترخيص MIT — شوف `LICENSE`. استخدمها، عدّلها، ووزّعها، بس من غير ضمان.
+
+---
+
+## English
+
+Mirsad is a read-only web security auditor that produces a report an Arabic-speaking site owner can
+actually act on. Every finding carries four things: what it means in plain Arabic, the real risk, the
+exact fix for your stack (nginx, Apache, Vercel, Netlify, Cloudflare, or application code), and one
+line on how to verify the fix worked. That fix layer is the reason the tool exists; the check list is
+the easy part.
+
+```bash
+node bin/mirsad.js scan https://example.com --html report.html --json report.json
+```
+
+No dependencies. Node 20 or newer. The report is one self-contained HTML file with no JavaScript and
+no external assets, so it can be emailed to a client as-is.
+
+**What it checks:** security headers and CSP quality, TLS and certificate posture, cookie flags,
+exposed paths (.git, .env, backups, source maps, debug endpoints), secrets in shipped JavaScript
+(masked, never printed whole), CORS misconfiguration, clickjacking, information disclosure, mixed
+content and SRI, SPF/DMARC/DKIM/DNSSEC, common ports, WordPress specifics, a curated CVE library
+matched against detected versions, a crawl that maps endpoints and writes the business-logic
+questions a human has to answer, and an opt-in injection detection module.
+
+**What it deliberately leaves to others:** full exploitation and payload libraries, deep port and
+service fingerprinting, full interactive dynamic scanning, a huge vulnerability database, source code
+analysis, and anything that hides your traffic. It is a first-pass auditor for people who own the
+site, not an attack platform.
+
+**Templates are the point.** Every check is a JSON file in `templates/`. The engine validates each
+one and refuses anything that could hurt the operator: no absolute URLs, no path traversal, no POST,
+no regular expressions, no short explanations. The CVE library is generated from the NVD API v2 and
+CISA KEV by `scripts/sync-cve.mjs`, not typed by hand.
+
+**Hardened by design:** target validation and private-range blocking, byte and time caps on every
+request, same-host redirects only, a request rate limiter, robots.txt respected, secrets masked,
+report output escaped and free of JavaScript, zero dependencies.
+
+**Authorised use only.** Run it against sites you own or have written permission to test. The tool
+prints that warning on every run, and the active module refuses to start without an explicit
+`--authorized-for` flag naming the target.
+
+MIT licensed.
