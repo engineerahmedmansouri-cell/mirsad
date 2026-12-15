@@ -110,8 +110,6 @@ export function entropy(value) {
   return bits;
 }
 
-const GENERIC_TOKEN = /[A-Za-z0-9+/_=-]{32,120}/g;
-const KNOWN_HASH = /^[0-9a-f]{32}$|^[0-9a-f]{40}$|^[0-9a-f]{64}$/i;
 
 /**
  * @typedef {Object} SecretHit
@@ -130,7 +128,6 @@ const KNOWN_HASH = /^[0-9a-f]{32}$|^[0-9a-f]{40}$|^[0-9a-f]{64}$/i;
  */
 export function scanSecrets(text, options = {}) {
   const source = stripQuery(options.source || '');
-  const generic = options.generic !== false;
   const limit = options.limit ?? 200;
   const input = String(text || '').slice(0, 512 * 1024);
   /** @type {SecretHit[]} */
@@ -156,24 +153,10 @@ export function scanSecrets(text, options = {}) {
     }
   }
 
-  if (generic) {
-    GENERIC_TOKEN.lastIndex = 0;
-    let match;
-    while ((match = GENERIC_TOKEN.exec(input))) {
-      const value = match[0];
-      if (value.length < 32) continue;
-      if (KNOWN_HASH.test(value)) continue;
-      if (!/[A-Z]/.test(value) || !/[a-z]/.test(value) || !/[0-9]/.test(value)) continue;
-      if (entropy(value) < 4.2) continue;
-      // Skip strings that are already covered by a named pattern.
-      const alreadyNamed = PATTERNS.some((pattern) => {
-        pattern.re.lastIndex = 0;
-        return pattern.re.test(value);
-      });
-      if (alreadyNamed) continue;
-      push('secrets.generic.high-entropy', 'نص عشوائي طويل يشبه مفتاحاً', value, match.index);
-    }
-  }
+  // A generic high-entropy pass used to live here. On real sites it matched
+  // base64 blobs in minified bundles, URL fragments and long identifiers, and
+  // never once produced a real key that a named pattern would have missed. It
+  // is on the roadmap as a narrower, context-aware rule instead of a guess.
 
   return hits;
 }

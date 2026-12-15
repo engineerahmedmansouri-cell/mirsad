@@ -184,6 +184,14 @@ node bin/mirsad.js scan https://my-site.com --active --authorized-for my-site.co
 - **فحص كود التطبيق من جوه** (SAST): أداة تانية تماماً.
 - **تجاوز WAF أو إخفاء الهوية**: لو الموقع رد بمنع متكرر، الفحص بيوقف ويقولك.
 
+## الدقة قبل التغطية
+
+قبل الإصدار، الفحص اتشغّل على 16 هدف (11 موقع عام و5 نسخ محلية أعرف سلوكها بالظبط)، وكل نتيجة
+اتأكدت بالإيد. النتايج نزلت من 288 لـ 165، والنتائج الوهمية المعروفة من 47 لصفر — كلها بتضييق
+الفحص مش بتخفيض الخطورة. التفاصيل الكاملة، وكل قاعدة اتغيرت وليه، في
+[`docs/false-positive-audit.md`](docs/false-positive-audit.md). الأداة اللي بتشغّل التدقيق ده
+موجودة في `scripts/audit-false-positives.mjs` وتقدر تشغّلها على مواقعك.
+
 ## على الخريطة
 
 - المزيد من قوالب CVE (WordPress plugins، Drupal، Joomla، Laravel، Next.js).
@@ -191,6 +199,10 @@ node bin/mirsad.js scan https://my-site.com --active --authorized-for my-site.co
 - مقارنة نتايج فحصين وتقرير فرق (اتصلح / ظهر جديد).
 - كشف XSS المنعكس (نطاق محدود، بنفس بوابة الوحدة النشطة).
 - تصدير PDF.
+- كشف مفاتيح بيعتمد على السياق بدل العشوائية لوحدها (القاعدة العشوائية القديمة اتشالت لأنها
+  كانت بتلقط base64 وأجزاء روابط).
+- اكتشاف محددات DKIM من مزوّد البريد أو من ترويسة رسالة، بدل تخمين 10 أسماء.
+- COOP و CORP كفحص اختياري، مش في الافتراضي.
 
 ## المساهمة والترخيص
 
@@ -232,6 +244,11 @@ site, not an attack platform.
 one and refuses anything that could hurt the operator: no absolute URLs, no path traversal, no POST,
 no regular expressions, no short explanations. The CVE library is generated from the NVD API v2 and
 CISA KEV by `scripts/sync-cve.mjs`, not typed by hand.
+
+**Accuracy before coverage.** Before release the scanner ran against 16 targets and every finding
+was checked by hand: 288 findings became 165, and the 47 known false positives became zero, all by
+narrowing checks rather than lowering severities. The audit, and the harness that repeats it, are in
+`docs/false-positive-audit.md` and `scripts/audit-false-positives.mjs`.
 
 **Hardened by design:** target validation and private-range blocking, byte and time caps on every
 request, same-host redirects only, a request rate limiter, robots.txt respected, secrets masked,

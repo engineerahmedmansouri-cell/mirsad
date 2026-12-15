@@ -1,6 +1,32 @@
 // Email and domain posture findings.
 
 export const emailContent = {
+  'email.spf.parent-policy': {
+    title: 'SPF مش على النطاق الفرعي، لكن موجود على {{parent}}',
+    severity: 'info',
+    category: 'email',
+    explain:
+      'النطاق ده نطاق فرعي تحت {{parent}}، ومفيش عليه سجل SPF خاص بيه. النطاق الأعلى فيه سجل، لكن SPF مش بيورّث تلقائياً: كل نطاق فرعي بيحتاج سجله أو include للنطاق الأعلى.',
+    risk: 'لو النطاق ده مش بيبعت بريد (الحالة الغالبة للمواقع على استضافة مشتركة)، مفيش خطر. الخطر بيبدأ بس لو حد بيبعت بريد منه.',
+    fix: {
+      app: 'لو النطاق مش بيبعت بريد: مفيش حاجة تعملها. لو بيبعت: ضيف سجل TXT عليه v=spf1 include:<النطاق الأعلى> -all، أو استخدم صاحب النطاق الأعلى.'
+    },
+    verify: 'dig TXT ' + 'موقعك' + ' +short | grep spf1 — لو ظهر سجل، تمام. لو لأ، تأكد إن البريد مش بيتبعت من النطاق ده أصلاً.',
+    references: ['https://datatracker.ietf.org/doc/html/rfc7208']
+  },
+  'email.dmarc.parent-policy': {
+    title: 'DMARC مش على النطاق الفرعي، لكن موجود على {{parent}}',
+    severity: 'info',
+    category: 'email',
+    explain:
+      'النطاق ده فرعي تحت {{parent}}. DMARC بيتقرا من النطاق نفسه أولاً، وبعدين من النطاق التنظيمي الأعلى. لو النطاق الأعلى عنده p=reject، فالتزوير باسم النطاق الفرعي بيتغطى جزئياً.',
+    risk: 'مفيش خطر مباشر. بس سياسة النطاق الأعلى مش بالضرورة مطبقة على الفرع بنفس الشدة، والتقارير مش هتوصلك.',
+    fix: {
+      app: 'لو النطاق مش بيبعت بريد: مفيش حاجة تعملها. لو بيبعت: ضيف سجل _dmarc على النطاق الفرعي بسياسة p=reject و rua لعنوانك.'
+    },
+    verify: 'dig TXT _dmarc.' + 'موقعك' + ' +short. لو رجع فاضي، شوف سياسة النطاق الأعلى: dig TXT _dmarc.' + '{{parent}}',
+    references: ['https://datatracker.ietf.org/doc/html/rfc7489#section-6.6.3']
+  },
   'email.spf.missing': {
     title: 'لا يوجد سجل SPF',
     severity: 'medium',

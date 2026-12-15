@@ -62,3 +62,17 @@ test('CORS: null origin and wildcard-with-credentials are both caught', () => {
     'cors.wildcard-credentials'
   );
 });
+
+test('CORS: a wildcard on an HTML page is not reported, on JSON it is', () => {
+  const html = analyzeCors(
+    { 'access-control-allow-origin': '*', 'content-type': 'text/html' },
+    { requestOrigin: PROBE_ORIGIN, contentType: 'text/html; charset=utf-8', path: '/' }
+  );
+  assert.deepEqual(html, []);
+
+  const json = analyzeCors(
+    { 'access-control-allow-origin': '*', 'content-type': 'application/json' },
+    { requestOrigin: PROBE_ORIGIN, contentType: 'application/json', path: '/api/items' }
+  );
+  assert.equal(json[0].id, 'cors.wildcard');
+});

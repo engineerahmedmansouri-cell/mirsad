@@ -174,14 +174,6 @@ export function analyzeHeaders(headers) {
     findings.push(finding('headers.permissions-policy.missing', 'لا توجد ترويسة Permissions-Policy.'));
   }
 
-  if (!get('cross-origin-opener-policy')) {
-    findings.push(finding('headers.coop.missing', 'لا توجد ترويسة Cross-Origin-Opener-Policy.'));
-  }
-
-  if (!get('cross-origin-resource-policy')) {
-    findings.push(finding('headers.corp.missing', 'لا توجد ترويسة Cross-Origin-Resource-Policy.'));
-  }
-
   return findings;
 }
 

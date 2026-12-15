@@ -7,7 +7,7 @@
 
 import { fileURLToPath } from 'node:url';
 import { VERSION } from './version.js';
-import { normalizeTarget, TargetError } from './core/net-address.js';
+import { normalizeTarget, TargetError, parseIPv4, parseIPv6 } from './core/net-address.js';
 import { safeFetch, HttpError } from './core/http.js';
 import { createLimiter } from './core/limiter.js';
 import { parseRobots, isPathAllowed, emptyRobotsPolicy } from './core/robots.js';
@@ -84,6 +84,15 @@ async function mapLimit(items, limit, task) {
   });
   await Promise.all(workers);
   return results;
+}
+
+/**
+ * @param {string} host
+ * @returns {boolean}
+ */
+function isIpLiteral(host) {
+  const bare = String(host || '').replace(/^\[|\]$/g, '');
+  return Boolean(parseIPv4(bare) || parseIPv6(bare));
 }
 
 /**
@@ -233,7 +242,15 @@ export async function scan(input, options = {}) {
       const cookies = /** @type {string[]} */ (page.headers['set-cookie'] || []);
       raw.push(...analyzeCookies(cookies));
     }
-    if (wants('cors')) raw.push(...analyzeCors(page.headers, { requestOrigin: PROBE_ORIGIN }));
+    if (wants('cors')) {
+      raw.push(
+        ...analyzeCors(page.headers, {
+          requestOrigin: PROBE_ORIGIN,
+          contentType: String(page.headers['content-type'] || ''),
+          path: new URL(finalUrl).pathname
+        })
+      );
+    }
     if (wants('info')) raw.push(...analyzeInfoDisclosure(page.headers, { resources, notFoundBody: null }));
     if (wants('assets') && resources) raw.push(...analyzeAssets(resources, finalUrl));
     if (wants('paths')) raw.push(...analyzeDirectoryListing(page.body));
@@ -247,10 +264,14 @@ export async function scan(input, options = {}) {
       const plain = await limiter.run(() =>
         safeFetch(httpUrl, { timeoutMs: Math.min(timeoutMs, 8000), maxBytes: 4096, fetchImpl })
       );
+      // The question is what the plain-HTTP listener does with its first reply.
+      // safeFetch follows same-host redirects, so the final status can be 200
+      // even when the first hop was a clean 301 to https.
+      const firstHop = plain.redirects?.[0];
       raw.push(
         ...analyzeHttpsRedirect({
-          httpStatus: plain.status,
-          httpLocation: /** @type {string} */ (plain.headers.location || ''),
+          httpStatus: firstHop ? firstHop.status : plain.status,
+          httpLocation: firstHop ? firstHop.to : /** @type {string} */ (plain.headers.location || ''),
           error: null
         })
       );
@@ -263,8 +284,17 @@ export async function scan(input, options = {}) {
   if (wants('tls') && target.protocol === 'https') {
     onProgress('جاري فحص الشهادة وبروتوكولات TLS…');
     const tls = await probeTls({ host: target.hostname, port: target.port || 443, timeoutMs: Math.min(timeoutMs, 10000) });
-    raw.push(...analyzeTls(tls));
-    tlsGrade = gradeTls(tls);
+    const pageCameOverHttps = Boolean(page && page.status >= 200 && page.status < 400 && target.protocol === 'https');
+    if (!tls.ok && pageCameOverHttps) {
+      // The page itself was fetched over HTTPS, so "HTTPS unavailable" would be
+      // false: a raw socket can be refused while the HTTP client succeeds.
+      notes.push(
+        'تعذر فتح اتصال TLS خام للسيرفر (' + cleanText(tls.error || 'خطأ') + ')، مع إن الصفحة نفسها اتحمّلت على HTTPS. مفيش نتيجة TLS في التقرير، والسبب غالباً إن الاتصال بيتقفل قبل المصافحة.'
+      );
+    } else {
+      raw.push(...analyzeTls(tls));
+    }
+    tlsGrade = tls.ok ? gradeTls(tls) : null;
     if (tls.ok && tls.cert?.issuer) {
       notes.push(
         'الشهادة صادرة من: ' + cleanText(tls.cert.issuer) + '، وتنتهي في ' + cleanText(tls.cert.validTo) + '.'
@@ -442,7 +472,11 @@ export async function scan(input, options = {}) {
         onProgress: (done, total) => onProgress('مسارات: ' + done + '/' + total)
       });
 
+      const alreadyReported = new Set(
+        raw.filter((item) => item.params && typeof item.params.path === 'string').map((item) => item.params.path)
+      );
       for (const hit of discovery.found) {
+        if (alreadyReported.has(hit.path)) continue;
         raw.push(
           finding(
             hit.severity === 'info' ? 'discovery.path.found' : 'discovery.path.sensitive',
@@ -696,11 +730,25 @@ export async function scan(input, options = {}) {
   }
 
   // ---- email and domain posture ----------------------------------------
-  if (wants('email')) {
+  if (wants('email') && !isIpLiteral(target.hostname)) {
     onProgress('جاري فحص SPF و DMARC و DKIM و DNSSEC…');
     const registrable = target.hostname.replace(/^www\./, '');
     try {
       const records = await collectEmailRecords(registrable, { fetchImpl });
+      // A host under a shared zone (shop.example.com, or anything on a hosting
+      // provider's domain) cannot publish SPF or DMARC for itself. If the zone
+      // above it already has them, that is a note, not a finding against this
+      // owner.
+      const labels = registrable.split('.');
+      if (labels.length >= 3 && (records.spf.records.length === 0 || records.dmarc.records.length === 0)) {
+        const parentDomain = labels.slice(1).join('.');
+        try {
+          const parentRecords = await collectEmailRecords(parentDomain, { fetchImpl });
+          records.parent = { domain: parentDomain, spf: parentRecords.spf, dmarc: parentRecords.dmarc };
+        } catch {
+          /* the parent is a nice-to-have */
+        }
+      }
       raw.push(...analyzeEmail(records));
     } catch (error) {
       notes.push('تعذر فحص سجلات البريد: ' + (error instanceof Error ? error.message : 'خطأ غير معروف'));

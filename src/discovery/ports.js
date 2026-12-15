@@ -36,9 +36,9 @@ export const COMMON_PORTS = [
   { port: 3389, service: 'RDP', severity: 'high', note: 'سطح مكتب ويندوز عن بعد. هدف مفضل لهجمات الفدية' },
   { port: 5432, service: 'PostgreSQL', severity: 'high', note: 'قاعدة بيانات مكشوفة' },
   { port: 6379, service: 'Redis', severity: 'high', note: 'Redis بدون مصادقة افتراضياً. مكشوف = بيانات مكشوفة' },
-  { port: 8000, service: 'HTTP alt', severity: 'medium', note: 'سيرفر تطوير أو API داخلي' },
-  { port: 8080, service: 'HTTP proxy/alt', severity: 'medium', note: 'سيرفر بديل، غالباً لوحة إدارة بلا تشفير' },
-  { port: 8443, service: 'HTTPS alt', severity: 'medium', note: 'لوحة إدارة أو خدمة داخلية' },
+  { port: 8000, service: 'HTTP alt', severity: 'info', note: 'سيرفر تطوير أو API داخلي' },
+  { port: 8080, service: 'HTTP proxy/alt', severity: 'info', note: 'سيرفر بديل، غالباً لوحة إدارة بلا تشفير' },
+  { port: 8443, service: 'HTTPS alt', severity: 'info', note: 'لوحة إدارة أو خدمة داخلية' },
   { port: 9200, service: 'Elasticsearch', severity: 'high', note: 'محرك بحث بدون مصادقة افتراضياً، وبيرجّع كل البيانات' },
   { port: 27017, service: 'MongoDB', severity: 'high', note: 'قاعدة بيانات مكشوفة' }
 ];

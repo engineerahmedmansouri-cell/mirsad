@@ -23,9 +23,17 @@ export function analyzeEmail(records) {
 
   // ---- SPF ---------------------------------------------------------------
   const spfRecords = records.spf?.records || [];
+  const parent = records.parent || null;
+  const parentHasSpf = Boolean(parent && parent.spf && parent.spf.records && parent.spf.records.length);
+  const parentHasDmarc = Boolean(parent && parent.dmarc && parent.dmarc.records && parent.dmarc.records.length);
+
   if (records.spf?.ok) {
     if (spfRecords.length === 0) {
-      findings.push(finding('email.spf.missing', 'لا يوجد سجل TXT يبدأ بـ v=spf1 للنطاق ' + records.domain));
+      if (parentHasSpf) {
+        findings.push(finding('email.spf.parent-policy', parent.domain, { parent: parent.domain }));
+      } else {
+        findings.push(finding('email.spf.missing', 'لا يوجد سجل TXT يبدأ بـ v=spf1 للنطاق ' + records.domain));
+      }
     } else if (spfRecords.length > 1) {
       findings.push(
         finding('email.spf.multiple', spfRecords.length + ' سجلات SPF: ' + spfRecords.map((r) => cleanText(r).slice(0, 60)).join(' | '), {
@@ -53,7 +61,11 @@ export function analyzeEmail(records) {
   const dmarcRecords = records.dmarc?.records || [];
   if (records.dmarc?.ok) {
     if (dmarcRecords.length === 0) {
-      findings.push(finding('email.dmarc.missing', 'لا يوجد سجل DMARC على _dmarc.' + records.domain));
+      if (parentHasDmarc) {
+        findings.push(finding('email.dmarc.parent-policy', parent.domain, { parent: parent.domain }));
+      } else {
+        findings.push(finding('email.dmarc.missing', 'لا يوجد سجل DMARC على _dmarc.' + records.domain));
+      }
     } else {
       const record = dmarcRecords[0];
       const evidence = cleanText(record).slice(0, 200);
@@ -69,15 +81,6 @@ export function analyzeEmail(records) {
         findings.push(finding('email.dmarc.no-subdomain-policy', evidence));
       }
     }
-  }
-
-  // ---- DKIM --------------------------------------------------------------
-  if (records.dkim && records.dkim.found.length === 0) {
-    findings.push(
-      finding('email.dkim.not-found', 'تم تجربة: ' + records.dkim.checked.join(', '), {
-        selectors: records.dkim.checked.join(', ')
-      })
-    );
   }
 
   // ---- DNSSEC ------------------------------------------------------------

@@ -15,6 +15,12 @@ export const PROBE_ORIGIN = 'https://mirsad-probe.example';
  */
 export function analyzeCors(headers, options = {}) {
   const requestOrigin = options.requestOrigin || PROBE_ORIGIN;
+  const contentType = String(options.contentType || '').toLowerCase();
+  const path = String(options.path || '');
+  // A wildcard on a plain HTML page is how the web works: any image, font or
+  // script can be read by anyone, and nothing private is in it. It only becomes
+  // worth a line when the response is data an API would serve.
+  const looksLikeData = contentType.includes('json') || contentType.includes('xml') || /(^|\/)api(\/|$)/.test(path);
   /** @type {import('../core/findings.js').RawFinding[]} */
   const findings = [];
 
@@ -33,7 +39,7 @@ export function analyzeCors(headers, options = {}) {
   if (allowOrigin === '*') {
     if (allowCredentials) {
       findings.push(finding('cors.wildcard-credentials', evidence));
-    } else {
+    } else if (looksLikeData) {
       findings.push(finding('cors.wildcard', evidence));
     }
     return findings;

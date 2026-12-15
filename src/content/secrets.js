@@ -141,17 +141,4 @@ export const secretsContent = {
     verify: 'ابحث في كل الملفات المرفوعة عن BEGIN PRIVATE KEY: لازم يطلع صفر نتائج. واتأكد إن المفتاح الجديد شغال من السيرفر.',
     references: ['https://www.ssh.com/academy/ssh/public-key-authentication']
   },
-  'secrets.generic.high-entropy': {
-    title: 'نص طويل عشوائي يشبه مفتاحاً',
-    severity: 'medium',
-    category: 'secrets',
-    explain:
-      'فيه نص ({{masked}}) في ملف الواجهة شكله مفتاح أو توكن: طويل، عشوائي، وفيه حروف وأرقام. مش متأكدين من نوعه، لكنه مش حاجة المفروض تكون في المتصفح.',
-    risk: 'لو ده مفتاح فعلاً، فهو مسروب. ولو مش مفتاح، سيبانه بيشتت كل من يقرا الفحص بعدك.',
-    fix: {
-      app: 'افتح الملف وشوف السطر ده بيعمل إيه. لو مفتاح: انقله للسيرفر واعمله rotate. لو قيمة عرض عادية: خليها في ملف إعداد واضح مش مبهم.'
-    },
-    verify: 'بعد المراجعة، أعد الفحص: النتيجة دي لازم تختفي أو تتحول لفحص محدد بنوع المفتاح.',
-    references: ['https://owasp.org/www-community/vulnerabilities/Use_of_hard-coded_password']
-  }
 };

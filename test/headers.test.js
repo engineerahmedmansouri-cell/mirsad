@@ -71,3 +71,22 @@ test('HTTP without a redirect to HTTPS is reported', () => {
   const fine = analyzeHttpsRedirect({ httpStatus: 301, httpLocation: 'https://example.com/', error: null });
   assert.deepEqual(fine, []);
 });
+
+test('the plain-HTTP check passes when the first hop is a 301 to https', () => {
+  // This is what safeFetch hands over for a site that redirects: the first
+  // response is the 301, the final one is a 200 over https.
+  const findings = analyzeHttpsRedirect({ httpStatus: 301, httpLocation: 'https://example.com/', error: null });
+  assert.deepEqual(findings, []);
+});
+
+test('a site that answers 200 on plain HTTP is reported', () => {
+  const findings = analyzeHttpsRedirect({ httpStatus: 200, httpLocation: '', error: null });
+  assert.ok(has(findings, 'headers.https.redirect-missing'));
+});
+
+test('COOP and CORP are not part of the default header set', () => {
+  const findings = analyzeHeaders({});
+  const ids = findings.map((finding) => finding.id);
+  assert.ok(!ids.includes('headers.coop.missing'));
+  assert.ok(!ids.includes('headers.corp.missing'));
+});
