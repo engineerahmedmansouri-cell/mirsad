@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تقرير مِرصاد — shop.example</title>
+<style>
+:root {
+  --ink: #16181d;
+  --muted: #5b6472;
+  --line: #e3e6ec;
+  --bg: #ffffff;
+  --panel: #f6f7f9;
+  --critical: #a4231c;
+  --high: #c33a1e;
+  --medium: #b07a12;
+  --low: #2f6fb5;
+  --info: #5b6472;
+  --accent: #0f3d2e;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Segoe UI", "Noto Naskh Arabic", "Amiri", Tahoma, Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.85;
+}
+.wrap { max-width: 980px; margin: 0 auto; padding: 32px 22px 64px; }
+header.report-head { border-bottom: 3px solid var(--accent); padding-bottom: 18px; margin-bottom: 26px; }
+.brand { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.brand h1 { font-size: 30px; margin: 0; letter-spacing: 0; }
+.brand .latin { color: var(--muted); font-size: 15px; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.target { margin: 10px 0 0; font-size: 17px; }
+.target .url { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; direction: ltr; unicode-bidi: embed; }
+.meta { color: var(--muted); font-size: 14px; margin-top: 6px; }
+.score-row { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; margin-top: 18px; }
+.score { display: flex; align-items: baseline; gap: 8px; border: 1px solid var(--line); border-radius: 10px; padding: 10px 16px; background: var(--panel); }
+.score .num { font-size: 30px; font-weight: 700; }
+.score .grade { font-size: 15px; color: var(--muted); }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip { border-radius: 999px; padding: 3px 12px; font-size: 14px; border: 1px solid var(--line); background: #fff; }
+.chip b { font-weight: 700; }
+.chip.critical { border-color: var(--critical); color: var(--critical); }
+.chip.high { border-color: var(--high); color: var(--high); }
+.chip.medium { border-color: var(--medium); color: var(--medium); }
+.chip.low { border-color: var(--low); color: var(--low); }
+.chip.info { border-color: var(--info); color: var(--info); }
+h2.section { font-size: 21px; margin: 34px 0 14px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+.notes { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; font-size: 15px; }
+.notes ul { margin: 8px 0 0; padding-inline-start: 22px; }
+.notes li { margin-bottom: 6px; }
+.finding { border: 1px solid var(--line); border-radius: 12px; margin-bottom: 22px; overflow: hidden; break-inside: avoid; }
+.finding > .head { display: flex; gap: 12px; align-items: flex-start; padding: 16px 18px; background: var(--panel); border-bottom: 1px solid var(--line); }
+.sev { flex: 0 0 auto; font-size: 13px; font-weight: 700; color: #fff; border-radius: 6px; padding: 2px 10px; margin-top: 6px; }
+.sev.critical { background: var(--critical); }
+.sev.high { background: var(--high); }
+.sev.medium { background: var(--medium); }
+.sev.low { background: var(--low); }
+.sev.info { background: var(--info); }
+.head h3 { margin: 0; font-size: 19px; }
+.head .cat { color: var(--muted); font-size: 13px; margin-top: 2px; }
+.body { padding: 6px 18px 18px; }
+.block { margin-top: 16px; }
+.block h4 { margin: 0 0 4px; font-size: 15px; color: var(--accent); }
+.block p { margin: 0; }
+.evidence { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; direction: ltr; text-align: left; background: #f2f3f5; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin: 10px 0 0; white-space: pre-wrap; word-break: break-word; }
+.stack { margin-top: 12px; }
+.stack .label { font-size: 13px; color: var(--muted); margin-bottom: 4px; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+pre { margin: 0; background: #10161c; color: #e8edf3; border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-size: 13px; line-height: 1.65; direction: ltr; text-align: left; white-space: pre-wrap; word-break: break-word; }
+.verify { border-inline-start: 3px solid var(--accent); padding-inline-start: 12px; }
+.refs { font-size: 13px; color: var(--muted); margin-top: 12px; }
+.refs a { color: var(--muted); direction: ltr; display: inline-block; }
+footer.report-foot { margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+footer.report-foot p { margin: 6px 0; }
+.method { font-size: 14px; }
+table.map { width: 100%; border-collapse: collapse; font-size: 14px; margin: 12px 0 22px; }
+table.map th, table.map td { border: 1px solid var(--line); padding: 7px 10px; text-align: right; vertical-align: top; }
+table.map th { background: var(--panel); font-weight: 700; }
+table.map td[dir="ltr"] { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 12.5px; text-align: left; }
+.block ul { margin: 4px 0 0; padding-inline-start: 22px; }
+.host-findings { margin-top: 8px; display: grid; gap: 4px; font-size: 13px; }
+.host-findings .sev { margin-inline-end: 6px; }
+@media print {
+  body { font-size: 12pt; }
+  .wrap { max-width: none; padding: 0; }
+  .finding { break-inside: avoid; }
+  pre { background: #f2f3f5; color: #10161c; border: 1px solid #ccc; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="report-head">
+  <div class="brand">
+    <h1>مِرصاد</h1>
+    <span class="latin">Mirsad — web security report</span>
+  </div>
+  <p class="target">الموقع: <span class="url">https://shop.example/</span></p>
+  <div class="meta">
+    تاريخ الفحص: ١٥/١٢/٢٠٢٦، ٣:٤٣:٥٥ م —
+    المدة: 12 ثانية —
+    عدد الطلبات: 260
+  </div>
+  <div class="score-row">
+    <div class="score"><span class="num">16</span><span class="grade">من 100 — التقدير F</span></div>
+    <div class="chips"><span class="chip critical">حرج <b>2</b></span><span class="chip high">عالي <b>2</b></span><span class="chip medium">متوسط <b>3</b></span><span class="chip low">منخفض <b>2</b></span><span class="chip info">معلومة <b>4</b></span></div>
+  </div>
+</header>
+
+<h2 class="section">ملاحظات الفحص</h2>
+<div class="notes"><ul><li>فحص المسارات: 219 طلب من قايمة 222 مسار، و3 مسار موجود.</li><li>مكتبة CVE: 15 مدخل مفحوص مقابل 1 تقنية بإصدار مقروء. اتطابق 2 ثغرة.</li><li>الزحف: 3 صفحة، 1 فورم، 4 رابط. الخريطة دي أسئلة للمراجعة اليدوية، مش نتائج.</li></ul></div>
+
+<h2 class="section">النتائج (13)</h2>
+<article class="finding">
+  <div class="head">
+    <span class="sev critical">حرج</span>
+    <div>
+      <h3>ملف متغيرات البيئة مكشوف (/.env)</h3>
+      <div class="cat">ملفات ونقاط مكشوفة — <span dir="ltr">paths.env.exposed</span></div>
+    </div>
+  </div>
+  <div class="body">
+    <p class="evidence" dir="auto">/.env رجّع 200 (text/plain)</p>
+    <div class="block"><h4>يعني إيه</h4><p>ملف .env هو مكان مفاتيح قواعد البيانات وواجهات الدفع والبريد. وجوده على الويب معناه إن كل مفتاح جواه لازم يتعامل كمسروب.</p></div>
+    <div class="block"><h4>الخطر</h4><p>وصول مباشر لقاعدة البيانات، أو استخدام مفاتيح دفع وبريد باسمك. ده أخطر شيء ممكن يظهر في فحص.</p></div>
+    <div class="block"><h4>الحل</h4><div class="stack"><div class="label">nginx</div><pre>location ~ /\.env {
+  deny all;
+  return 404;
+}</pre></div>
+<div class="stack"><div class="label">Apache</div><pre>&lt;FilesMatch &quot;^\.env&quot;&gt;
+  Require all denied
+&lt;/FilesMatch&gt;</pre></div>
+<div class="stack"><div class="label">الكود / التطبيق</div><pre>انقل المفاتيح لمتغيرات بيئة على المنصة نفسها (Vercel Environment Variables، أو ملف خارج مجلد الويب). ولو الملف كان مكشوف، بدّل كل مفتاح جواه فوراً.</pre></div></div>
+    <div class="block"><h4>إزاي تتأكد إن الحل اشتغل</h4><p class="verify">curl -s -o /dev/null -w &quot;%{http_code}&quot; https://موقعك/.env لازم يطلع 404. واتأكد إن كل مفتاح كان جواه اتغيّر.</p></div>
+    <div class="refs">مراجع: <a href="https://12factor.net/config" rel="noopener noreferrer">https://12factor.net/config</a></div>
+  </div>
+</article>
+<article class="finding">
+  <div class="head">
+    <span class="sev critical">حرج</span>
+    <div>
+      <h3>مجلد .git مكشوف (/.git/HEAD)</h3>
+      <div class="cat">ملفات ونقاط مكشوفة — <span dir="ltr">paths.git.exposed</span></div>
+    </div>
+  </div>
+  <div class="body">
+    <p class="evidence" dir="auto">/.git/HEAD رجّع 200 (text/plain)</p>
+    <div class="block"><h4>يعني إيه</h4><p>مجلد .git هو تاريخ المشروع كامل: كل نسخة من كل ملف، وكل ما كتبته في أي كوميت، وكل ما مسحته. الموقع بيرجّعه لأي حد يطلبه.</p></div>
+    <div class="block"><h4>الخطر</h4><p>مصدر الكود بالكامل ممكن يتنزّل بأمر واحد. واللي بياخد الكود بياخد معاه أي مفتاح أو كلمة مرور كانت مكتوبة في أي وقت.</p></div>
+    <div class="block"><h4>الحل</h4><div class="stack"><div class="label">nginx</div><pre>location ~ /\.(git|svn|hg) {
+  deny all;
+  return 404;
+}
+location ~ /\.(env|env\..*)$ {
+  deny all;
+  return 404;
+}</pre></div>
+<div class="stack"><div class="label">Apache</div><pre>&lt;DirectoryMatch &quot;/\.(git|svn|hg)&quot;&gt;
+  Require all denied
+&lt;/DirectoryMatch&gt;</pre></div>
+<div class="stack"><div class="label">Netlify</div><pre># ملف _headers في جذر المشروع
+/.git/*
+  status: 404
+/.env*
+  status: 404</pre></div>
+<div class="stack"><div class="label">Cloudflare</div><pre>WAF ثم Custom Rules: لو المسار يحتوي /.git أو /.env، نفّذ Block. طبقة تانية فوق السيرفر، مش بديل عن إصلاحه.</pre></div></div>
+    <div class="block"><h4>إزاي تتأكد إن الحل اشتغل</h4><p class="verify">اطلب المسار من جديد: curl -s -o /dev/null -w &quot;%{http_code}&quot; https://موقعك/.git/HEAD لازم يطلع 404 أو 403، مش 200.</p></div>
+    <div class="refs">مراجع: <a href="https://git-scm.com/book/en/v2/Git-Internals-Plumbing-and-Porcelain" rel="noopener noreferrer">https://git-scm.com/book/en/v2/Git-Internals-Plumbing-and-Porcelain</a></div>
+  </div>
+</article>
+<article class="finding">
+  <div class="head">
+    <span class="sev high">عالي</span>
+    <div>
+      <h3>XSS في jQuery عبر htmlPrefilter (CVE-2020-11023)</h3>
+      <div class="cat">ثغرات معروفة (CVE) — <span dir="ltr">cve.CVE-2020-11023</span></div>
+    </div>
+  </div>
+  <div class="body">
+    <p class="evidence" dir="auto">jQuery 3.4.1 — https://shop.example/assets/jquery-3.4.1.min.js</p>
+    <div class="block"><h4>يعني إيه</h4><p>نفس مشكلة 3.5.0 بس من مسار تاني: تمرير HTML لـ jQuery بيعدي على htmlPrefilter اللي بيعيد كتابة الوسوم، وبعض المدخلات بتتحول لسكربت قابل للتنفيذ. الثغرة دي موجودة في كتالوج CISA KEV، يعني اتستغلت فعلياً في هجمات حقيقية مش نظرية.</p></div>
+    <div class="block"><h4>الخطر</h4><p>XSS لو الموقع بيبني HTML من مدخل مستخدم. عادةً بيتم مع CVE-2020-11022 في نفس التحديث.</p></div>
+    <div class="block"><h4>الحل</h4><div class="stack"><div class="label">الكود / التطبيق</div><pre>حدّث لـ jQuery 3.5.0 أو أحدث، واستخدم .text() بدل .html() لما المحتوى مش HTML.</pre></div></div>
+    <div class="block"><h4>إزاي تتأكد إن الحل اشتغل</h4><p class="verify">jQuery.fn.jquery في Console يوري 3.5.0 أو أعلى، وكل استخدامات .html() بقت على محتوى ثابت أو معقّم.</p></div>
+    <div class="refs">مراجع: <a href="https://blog.jquery.com/2020/04/10/jquery-3-5-0-released" rel="noopener noreferrer">https://blog.jquery.com/2020/04/10/jquery-3-5-0-released</a> <a href="https://github.com/jquery/jquery/security/advisories/GHSA-jpcq-cgw6-v4j6" rel="noopener noreferrer">https://github.com/jquery/jquery/security/advisories/GHSA-jpcq-cgw6-v4j6</a> <a href="https://jquery.com/upgrade-guide/3.5/" rel="noopener noreferrer">https://jquery.com/upgrade-guide/3.5/</a></div>
+  </div>
+</article>
+<article class="finding">
+  <div class="head">
+    <span class="sev high">عالي</span>
+    <div>
+      <h3>لا توجد سياسة أمان للمحتوى (CSP)</h3>
+      <div class="cat">الترويسات الأمنية — <span dir="ltr">headers.csp.missing</span></div>
+    </div>
+  </div>
+  <div class="body">
+    <p class="evidence" dir="auto">لا توجد ترويسة Content-Security-Policy في رد الصفحة.</p>
+    <div class="block"><h4>يعني إيه</h4><p>سياسة CSP هي الترويسة اللي بتحدد للمتصفح منين مسموح له يحمّل سكربتات وصور وإطارات. من غيرها، المتصفح بيحمّل أي سكربت يلاقيه في الصفحة، حتى لو المهاجم قدر يحقن سطر واحد فيها.</p></div>
+    <div class="block"><h4>الخطر</h4><p>أي ثغرة XSS في الموقع بتبقى قابلة للتنفيذ على طول: سكربت المهاجم بيشتغل بصلاحيات الصفحة، ويقدر يقرا الكوكيز ويرسلها له أو يعمل أي حاجة باسم المستخدم.</p></div>
+    <div class="block"><h4>الحل</h4><div class="stack"><div class="label">nginx</div><pre>add_header Content-Security-Policy &quot;default-src &#39;self&#39;; script-src &#39;self&#39;; style-src &#39;self&#39;; img-src &#39;self&#39; data:; object-src &#39;none&#39;; base-uri &#39;self&#39;; frame-ancestors &#39;none&#39;; upgrade-insecure-requests&quot; always;</pre></div>
+<div class="stack"><div class="label">Apache</div><pre>Header always set Content-Security-Policy &quot;default-src &#39;self&#39;; script-src &#39;self&#39;; style-src &#39;self&#39;; img-src &#39;self&#39; data:; object-src &#39;none&#39;; base-uri &#39;self&#39;; frame-ancestors &#39;none&#39;; upgrade-insecure-requests&quot;</pre></div>
+<div class="stack"><div class="label">Vercel</div><pre>{
+  &quot;headers&quot;: [
+    {
+      &quot;source&quot;: &quot;/(.*)&quot;,
+      &quot;headers&quot;: [{ &quot;key&quot;: &quot;Content-Security-Policy&quot;, &quot;value&quot;: &quot;default-src &#39;self&#39;; script-src &#39;self&#39;; style-src &#39;self&#39;; img-src &#39;self&#39; data:; object-src &#39;none&#39;; base-uri &#39;self&#39;; frame-ancestors &#39;none&#39;; upgrade-insecure-requests&quot; }]
+    }
+  ]
+}</pre></div>
+<div class="stack"><div class="label">Netlify</div><pre>  Content-Security-Policy: default-src &#39;self&#39;; script-src &#39;self&#39;; style-src &#39;self&#39;; img-src &#39;self&#39; data:; object-src &#39;none&#39;; base-uri &#39;self&#39;; frame-ancestors &#39;none&#39;; upgrade-insecure-requests</pre></div>
+<div class="stack"><div class="label">Cloudflare</div><pre>Rules ثم Transform Rules ثم Modify Response Header: نوع Modify، اسم الترويسة Content-Security-Policy، والقيمة نفس السياسة اللي فوق. لو بتستخدم Cloudflare Pages اكتب السياسة في ملف _headers في جذر المشروع.</pre></div>
+<div class="stack"><div class="label">الكود / التطبيق</div><pre>لو الصفحة فيها سكربت أو ستايل مكتوب جوه HTML، ابدأ بالسياسة في وضع المراقبة فقط: Content-Security-Policy-Report-Only مع report-uri، وشوف التقارير أسبوع، وبعدين شدّدها.</pre></div></div>
+    <div class="block"><h4>إزاي تتأكد إن الحل اشتغل</h4><p class="verify">افتح الموقع، F12 ثم Network، اضغط على أول طلب: لازم تلاقي Content-Security-Policy في Response Headers. وفي Console مفيش رسائل Refused to execute.</p></div>
+    <div class="refs">مراجع: <a href="https://developer.mozilla.org/docs/Web/HTTP/CSP" rel="noopener noreferrer">https://developer.mozilla.org/docs/Web/HTTP/CSP</a></div>
+  </div>
+</article>
+<article class="finding">
+  <div class="head">
+    <span class="sev medium">متوسط</span>
+    <div>
+      <h3>XSS في jQuery قبل 3.5.0 (CVE-2020-11022)</h3>
+      <div class="cat">ثغرات معروفة (CVE) — <span dir="ltr">cve.CVE-2020-11022</span></div>
+    </div>
+  </div>
+  <div class="body">
+    <p class="evidence" dir="auto">jQuery 3.4.1 — https://shop.example/assets/jquery-3.4.1.min.js</p>
+    <div class="block"><h4>يعني إيه</h4><p>دوال jQuery اللي بتاخد HTML كنص (زي .html() و .append()) كانت بتشغّل سكربتات في حالات معينة حتى بعد ما اتعمل لها تعقيم. الإصلاح كان في 3.5.0.</p></div>
+    <div class="block"><h4>الخطر</h4><p>لو الموقع بيمرر أي مدخل مستخدم لـ jQuery كـ HTML، ممكن XSS. التأثير بيعتمد على الكود بتاعك، مش على jQuery لوحدها.</p></div>
+    <div class="block"><h4>الحل</h4><div class="stack"><div class="label">الكود / التطبيق</div><pre>حدّث jQuery لـ 3.5.0 أو أحدث (الأفضل 3.7.x). وبعد التحديث، راجع أي مكان بتحط فيه مدخل مستخدم في .html() أو .append() — التحديث بيقلل الخطر ومش بيلغيه.</pre></div></div>
+    <div class="block"><h4>إزاي تتأكد إن الحل اشتغل</h4><p class="verify">في Console: jQuery.fn.jquery لازم يوري 3.5.0 أو أعلى. ودوّر في الكود على .html( بـ متغير جاي من المستخدم.</p></div>
+    <div class="refs">مراجع: <a href="https://blog.jquery.com/2020/04/10/jquery-3-5-0-released" rel="noopener noreferrer">https://blog.jquery.com/2020/04/10/jquery-3-5-0-released</a> <a href="https://github.com/jquery/jquery/commit/1d61fd9407e6fbe82fe55cb0b938307aa0791f77" rel="noopener noreferrer">https://github.com/jquery/jquery/commit/1d61fd9407e6fbe82fe55cb0b938307aa0791f77</a> <a href="https://github.com/jquery/jquery/releases/tag/3.5.0" rel="noopener noreferrer">https://github.com/jquery/jquery/releases/tag/3.5.0</a></div>
+  </div>
+</article>
+<article class="finding">
+  <div class="head">
+    <span class="sev medium">متوسط</span>
+    <div>
+      <h3>لا توجد حماية من التضمين في إطار (clickjacking)</h3>
+      <div class="cat">الترويسات الأمنية — <span dir="ltr">headers.frame.missing</span></div>
+    </div>
+  </div>
+  <div class="body">
+    <p class="evidence" dir="auto">لا X-Frame-Options ولا frame-ancestors.</p>
+    <div class="block"><h4>يعني إيه</h4><p>مفيش X-Frame-Options ولا frame-ancestors، يعني أي موقع يقدر يحط موقعك جوه iframe ويغطيه بأي حاجة.</p></div>
+    <div class="block"><h4>الخطر</h4><p>clickjacking: صفحة شفافة فوق موقعك، والمستخدم بيدوس على &quot;اشترك&quot; أو &quot;احذف&quot; وهو فاكر إنه بيدوس في مكان تاني.</p></div>
+    <div class="block"><h4>الحل</h4><div class="stack"><div class="label">nginx</div><pre>add_header X-Frame-Options &quot;DENY&quot; always;
+add_header Content-Security-Policy &quot;frame-ancestors &#39;none&#39;&quot; always;</pre></div>
+<div class="stack"><div class="label">Apache</div><pre>Header always set X-Frame-Options &quot;DENY&quot;
+Header always set Content-Security-Policy &quot;frame-ancestors &#39;none&#39;&quot;</pre></div>
+<div class="stack"><div class="label">Vercel</div><pre>{
+  &quot;headers&quot;: [
+    {
+      &quot;source&quot;: &quot;/(.*)&quot;,
+      &quot;headers&quot;: [{ &quot;key&quot;: &quot;X-Frame-Options&quot;, &quot;value&quot;: &quot;DENY&quot; }]
+    }
+  ]
+}</pre></div>
+<div class="stack"><div class="label">Netlify</div><pre>  X-Frame-Options: DENY</pre></div>
+<div class="stack"><div class="label">Cloudflare</div><pre>Transform Rule: X-Frame-Options بقيمة DENY. ولو عندك CSP، ضيف frame-ancestors none جواها.</pre></div></div>
+    <div class="block"><h4>إزاي تتأكد إن الحل اشتغل</h4><p class="verify">جرّب تحط موقعك في iframe من صفحة تانية: لازم المتصفح يرفض. وفي Response Headers لازم تلاقي x-frame-options.</p></div>
+    <div class="refs">مراجع: <a href="https://developer.mozilla.org/docs/Web/HTTP/Headers/X-Frame-Options" rel="noopener noreferrer">https://developer.mozilla.org/docs/Web/HTTP/Headers/X-Frame-Options</a></div>
+  </div>
+</article>
+<article class="finding">
+  <div class="head">
+    <span class="sev medium">متوسط</span>
+    <div>
+      <h3>الترويسة HSTS غير موجودة</h3>
+      <div class="cat">الترويسات الأمنية — <span dir="ltr">headers.hsts.missing</span></div>
+    </div>
+  </div>
+  <div class="body">
+    <p class="evidence" dir="auto">لا توجد ترويسة Strict-Transport-Security.</p>
+    <div class="block"><h4>يعني إيه</h4><p>HSTS بتقول للمتصفح: الموقع ده متكلموش غير على HTTPS لمدة انت بتحددها. من غيرها، أول زيارة بتبدأ على HTTP لو المستخدم كتب العنوان من غير https.</p></div>
+    <div class="block"><h4>الخطر</h4><p>على شبكة واي فاي عامة، حد يقدر يعترض أول طلب ويعمل SSL stripping: يشيل التحويل لـ HTTPS ويقرا كل حاجة.</p></div>
+    <div class="block"><h4>الحل</h4><div class="stack"><div class="label">nginx</div><pre>add_header Strict-Transport-Security &quot;max-age&#61;31536000; includeSubDomains; preload&quot; always;</pre></div>
+<div class="stack"><div class="label">Apache</div><pre>Header always set Strict-Transport-Security &quot;max-age&#61;31536000; includeSubDomains; preload&quot;</pre></div>
+<div class="stack"><div class="label">Vercel</div><pre>{
+  &quot;headers&quot;: [
+    {
+      &quot;source&quot;: &quot;/(.*)&quot;,
+      &quot;headers&quot;: [{ &quot;key&quot;: &quot;Strict-Transport-Security&quot;, &quot;value&quot;: &quot;max-age&#61;31536000; includeSubDomains; preload&quot; }]
+    }
+  ]
+}</pre></div>
+<div class="stack"><div class="label">Netlify</div><pre>  Strict-Transport-Security: max-age&#61;31536000; includeSubDomains; preload</pre></div>
+<div class="stack"><div class="label">Cloudflare</div><pre>SSL/TLS ثم Edge Certificates ثم HSTS: فعّلها، max-age سنة، Include subdomains، Preload. Cloudflare بتضيفها لكل الردود.</pre></div></div>
+    <div class="block"><h4>إزاي تتأكد إن الحل اشتغل</h4><p class="verify">شغّل curl -sI https://موقعك | grep -i strict واتأكد إن max-age ظاهر. أو افتح الموقع في المتصفح واتأكد إن العنوان بقى https لوحده.</p></div>
+    <div class="refs">مراجع: <a href="https://developer.mozilla.org/docs/Web/HTTP/Headers/Strict-Transport-Security" rel="noopener noreferrer">https://developer.mozilla.org/docs/Web/HTTP/Headers/Strict-Transport-Security</a></div>
+  </div>
+</article>
+<article class="finding">
+  <div class="head">
+    <span class="sev low">منخفض</span>
+    <div>
+      <h3>X-Content-Type-Options غير موجودة</h3>
+      <div class="cat">الترويسات الأمنية — <span dir="ltr">headers.nosniff.missing</span></div>
+    </div>
+  </div>
+  <div class="body">
+    <p class="evidence" dir="auto">الترويسة غير موجودة.</p>
+    <div class="block"><h4>يعني إيه</h4><p>من غير nosniff، المتصفح ممكن يخمّن نوع الملف بنفسه. ملف نصي بيرفعه مستخدم ممكن المتصفح يعتبره سكربت ويشغّله.</p></div>
+    <div class="block"><h4>الخطر</h4><p>ملف مرفوع (صورة أو نص) بيتنفذ كسكربت في سياق موقعك، وده نوع XSS مش محتاج حقن في الصفحة.</p></div>
+    <div class="block"><h4>الحل</h4><div class="stack"><div class="label">nginx</div><pre>add_header X-Content-Type-Options &quot;nosniff&quot; always;</pre></div>
+<div class="stack"><div class="label">Apache</div><pre>Header always set X-Content-Type-Options &quot;nosniff&quot;</pre></div>
+<div class="stack"><div class="label">Vercel</div><pre>{
+  &quot;headers&quot;: [
+    {
+      &quot;source&quot;: &quot;/(.*)&quot;,
+      &quot;headers&quot;: [{ &quot;key&quot;: &quot;X-Content-Type-Options&quot;, &quot;value&quot;: &quot;nosniff&quot; }]
+    }
+  ]
+}</pre></div>
+<div class="stack"><div class="label">Netlify</div><pre>  X-Content-Type-Options: nosniff</pre></div>
+<div class="stack"><div class="label">Cloudflare</div><pre>Transform Rule: X-Content-Type-Options بقيمة nosniff.</pre></div></div>
+    <div class="block"><h4>إزاي تتأكد إن الحل اشتغل</h4><p class="verify">curl -sI https://موقعك | grep -i x-content-type لازم يطلع nosniff.</p></div>
+    <div class="refs">مراجع: <a href="https://developer.mozilla.org/docs/Web/HTTP/Headers/X-Content-Type-Options" rel="noopener noreferrer">https://developer.mozilla.org/docs/Web/HTTP/Headers/X-Content-Type-Options</a></div>
+  </div>
+</article>
+<article class="finding">
+  <div class="head">
+    <span class="sev low">منخفض</span>
+    <div>
+      <h3>Referrer-Policy غير موجودة</h3>
+      <div class="cat">الترويسات الأمنية — <span dir="ltr">headers.referrer.missing</span></div>
+    </div>
+  </div>
+  <div class="body">
+    <p class="evidence" dir="auto">لا توجد ترويسة Referrer-Policy.</p>
+    <div class="block"><h4>يعني إيه</h4><p>من غير Referrer-Policy، المتصفح بيبعت عنوان الصفحة كاملة مع كل طلب خارجي. العنوان ممكن يحتوي معرّفات أو توكنات أو مسار داخلي.</p></div>
+    <div class="block"><h4>الخطر</h4><p>تسريب معلومات: روابط داخلية، أسماء صفحات، وأحياناً توكن في الـ query بيوصل لمواقع تانية من غير ما تعرف.</p></div>
+    <div class="block"><h4>الحل</h4><div class="stack"><div class="label">nginx</div><pre>add_header Referrer-Policy &quot;strict-origin-when-cross-origin&quot; always;</pre></div>
+<div class="stack"><div class="label">Apache</div><pre>Header always set Referrer-Policy &quot;strict-origin-when-cross-origin&quot;</pre></div>
+<div class="stack"><div class="label">Vercel</div><pre>{
+  &quot;headers&quot;: [
+    {
+      &quot;source&quot;: &quot;/(.*)&quot;,
+      &quot;headers&quot;: [{ &quot;key&quot;: &quot;Referrer-Policy&quot;, &quot;value&quot;: &quot;strict-origin-when-cross-origin&quot; }]
+    }
+  ]
+}</pre></div>
+<div class="stack"><div class="label">Netlify</div><pre>  Referrer-Policy: strict-origin-when-cross-origin</pre></div>
+<div class="stack"><div class="label">Cloudflare</div><pre>Transform Rule: Referrer-Policy بقيمة strict-origin-when-cross-origin.</pre></div></div>
+    <div class="block"><h4>إزاي تتأكد إن الحل اشتغل</h4><p class="verify">افتح أي رابط خارجي من موقعك، وفي تبويب Network عند الطلب الخارجي اتأكد إن Referer فيه الدومين بس مش المسار الكامل.</p></div>
+    <div class="refs">مراجع: <a href="https://developer.mozilla.org/docs/Web/HTTP/Headers/Referrer-Policy" rel="noopener noreferrer">https://developer.mozilla.org/docs/Web/HTTP/Headers/Referrer-Policy</a></div>
+  </div>
+</article>
+<article class="finding">
+  <div class="head">
+    <span class="sev info">معلومة</span>
+    <div>
+      <h3>مسار موجود (/robots.txt)</h3>
+      <div class="cat">ملفات ونقاط مكشوفة — <span dir="ltr">discovery.path.found</span></div>
+    </div>
+  </div>
+  <div class="body">
+    <p class="evidence" dir="auto">/robots.txt رجّع 200</p>
+    <div class="block"><h4>يعني إيه</h4><p>المسار /robots.txt موجود ورد بغير صفحة الخطأ العامة. ده مش نتيجة بحد ذاتها، لكنه جزء من خريطة الموقع اللي أي حد يقدر يشوفها.</p></div>
+    <div class="block"><h4>الخطر</h4><p>المسارات القديمة أو التجريبية بتتنسى، وبتفضل شغالة بعد ما تتقفل الحماية في المكان الأساسي.</p></div>
+    <div class="block"><h4>الحل</h4><div class="stack"><div class="label">الكود / التطبيق</div><pre>راجع المسار: لو مش مستخدم، امسحه. لو مستخدم، اتأكد إنه محمي بالشكل الصح.</pre></div></div>
+    <div class="block"><h4>إزاي تتأكد إن الحل اشتغل</h4><p class="verify">افتح المسار وشوف محتواه. القرار هنا قرار صاحب الموقع، مش الأداة.</p></div>
+    <div class="refs">مراجع: <a href="https://owasp.org/www-community/attacks/Forced_browsing" rel="noopener noreferrer">https://owasp.org/www-community/attacks/Forced_browsing</a></div>
+  </div>
+</article>
+<article class="finding">
+  <div class="head">
+    <span class="sev info">معلومة</span>
+    <div>
+      <h3>Permissions-Policy غير موجودة</h3>
+      <div class="cat">الترويسات الأمنية — <span dir="ltr">headers.permissions-policy.missing</span></div>
+    </div>
+  </div>
+  <div class="body">
+    <p class="evidence" dir="auto">لا توجد ترويسة Permissions-Policy.</p>
+    <div class="block"><h4>يعني إيه</h4><p>Permissions-Policy بتقفل مميزات المتصفح اللي مش محتاجها: الكاميرا، الميكروفون، الموقع، الحساسات. من غيرها أي سكربت في الصفحة يقدر يطلبها.</p></div>
+    <div class="block"><h4>الخطر</h4><p>سكربت خارجي أو إعلان يقدر يطلب صلاحيات من المستخدم باسم موقعك.</p></div>
+    <div class="block"><h4>الحل</h4><div class="stack"><div class="label">nginx</div><pre>add_header Permissions-Policy &quot;camera&#61;(), microphone&#61;(), geolocation&#61;(), payment&#61;()&quot; always;</pre></div>
+<div class="stack"><div class="label">Apache</div><pre>Header always set Permissions-Policy &quot;camera&#61;(), microphone&#61;(), geolocation&#61;(), payment&#61;()&quot;</pre></div>
+<div class="stack"><div class="label">Vercel</div><pre>{
+  &quot;headers&quot;: [
+    {
+      &quot;source&quot;: &quot;/(.*)&quot;,
+      &quot;headers&quot;: [{ &quot;key&quot;: &quot;Permissions-Policy&quot;, &quot;value&quot;: &quot;camera&#61;(), microphone&#61;(), geolocation&#61;(), payment&#61;()&quot; }]
+    }
+  ]
+}</pre></div>
+<div class="stack"><div class="label">Netlify</div><pre>  Permissions-Policy: camera&#61;(), microphone&#61;(), geolocation&#61;(), payment&#61;()</pre></div></div>
+    <div class="block"><h4>إزاي تتأكد إن الحل اشتغل</h4><p class="verify">curl -sI https://موقعك | grep -i permissions-policy، واتأكد إن المميزات اللي الموقع محتاجها فعلاً مش مقفولة.</p></div>
+    <div class="refs">مراجع: <a href="https://developer.mozilla.org/docs/Web/HTTP/Headers/Permissions-Policy" rel="noopener noreferrer">https://developer.mozilla.org/docs/Web/HTTP/Headers/Permissions-Policy</a></div>
+  </div>
+</article>
+<article class="finding">
+  <div class="head">
+    <span class="sev info">معلومة</span>
+    <div>
+      <h3>ملف security.txt غير موجود</h3>
+      <div class="cat">ملفات ونقاط مكشوفة — <span dir="ltr">paths.security-txt.missing</span></div>
+    </div>
+  </div>
+  <div class="body">
+    <p class="evidence" dir="auto">/.well-known/security.txt غير موجود.</p>
+    <div class="block"><h4>يعني إيه</h4><p>ملف /.well-known/security.txt بيقول للباحثين في الأمن: مين يتواصل معاه لو لقى ثغرة، وإزاي. من غيره، الباحث هيبعت لأي إيميل أو ينشر الثغرة.</p></div>
+    <div class="block"><h4>الخطر</h4><p>بلاغات الثغرات بتوصل لمكان غلط، أو بتتنشر علناً قبل ما تلحق تصلحها.</p></div>
+    <div class="block"><h4>الحل</h4><div class="stack"><div class="label">الكود / التطبيق</div><pre>اعمل ملف .well-known/security.txt فيه:
+Contact: mailto:security@موقعك
+Expires: 2027-12-31T00:00:00.000Z
+Preferred-Languages: ar, en
+Canonical: https://موقعك/.well-known/security.txt</pre></div></div>
+    <div class="block"><h4>إزاي تتأكد إن الحل اشتغل</h4><p class="verify">curl -s https://موقعك/.well-known/security.txt لازم يرجّع محتوى الملف بـ 200 و content-type نصي.</p></div>
+    <div class="refs">مراجع: <a href="https://www.rfc-editor.org/rfc/rfc9116" rel="noopener noreferrer">https://www.rfc-editor.org/rfc/rfc9116</a></div>
+  </div>
+</article>
+<article class="finding">
+  <div class="head">
+    <span class="sev info">معلومة</span>
+    <div>
+      <h3>secrets.supabase.publishable</h3>
+      <div class="cat">أخرى — <span dir="ltr">secrets.supabase.publishable</span></div>
+    </div>
+  </div>
+  <div class="body">
+    <p class="evidence" dir="auto">مفتاح Supabase العام داخل https://shop.example/assets/app.js — sb_p••••••••0000</p>
+    <div class="block"><h4>يعني إيه</h4><p>لا يوجد شرح مسجل لهذا الفحص في الكتالوج. هذا خطأ في الأداة نفسها وليس في الموقع.</p></div>
+    
+    
+    
+    
+  </div>
+</article>
+
+<h2 class="section">التقنيات المكتشفة</h2>
+<div class="notes"><table class="map"><thead><tr><th>التقنية</th><th>الإصدار</th><th>من فين اتقري</th></tr></thead><tbody><tr><td>jQuery</td><td dir="ltr">3.4.1</td><td dir="ltr">http://127.0.0.1:33071/assets/jquery-3.4.1.min.js</td></tr></tbody></table>
+<p class="method">الإصدار بيتقري من ترويسة أو ملف أو مسار. لو مكتوب "غير مقروء"، يبقى الموقع بيخفي الإصدار، ومفيش مطابقة CVE اتعملت له.</p></div>
+
+<h2 class="section">خريطة الموقع وأسئلة للمراجعة اليدوية</h2>
+<div class="notes">
+  <p class="method">
+    القسم ده <b>مش نتائج</b>. دي خريطة للنقاط اللي الموقع بيستقبل فيها بيانات، والأسئلة اللي محتاجة حد يجاوبها بنفسه.
+    الأداة مش بتعرف تقرا كود السيرفر، فمش ممكن تحكم لو السعر بيتحقق على السيرفر ولا لأ. اللي تعمله إنها تشاور على المكان الصح.
+  </p>
+</div>
+<p class="method">الصفحات: 3 — الفورمات: 1 — الروابط: 4</p>
+<table class="map"><thead><tr><th>الطريقة</th><th>المسار</th><th>النوع</th><th>المعاملات</th><th>بيغيّر حاجة؟</th></tr></thead><tbody><tr><td dir="ltr">GET</td><td dir="ltr">http://127.0.0.1:33071/</td><td>رابط</td><td dir="ltr"></td><td>لا</td></tr><tr><td dir="ltr">GET</td><td dir="ltr">http://127.0.0.1:33071/about.html</td><td>رابط</td><td dir="ltr"></td><td>لا</td></tr><tr><td dir="ltr">POST</td><td dir="ltr">http://127.0.0.1:33071/order.php</td><td>فورم</td><td dir="ltr">price, name, phone</td><td>نعم</td></tr><tr><td dir="ltr">GET</td><td dir="ltr">http://127.0.0.1:33071/product.html</td><td>رابط</td><td dir="ltr">id</td><td>لا</td></tr></tbody></table>
+<article class="finding"><div class="head"><span class="sev info">للمراجعة</span><div><h3>معرّف رقمي في العنوان</h3><div class="cat" dir="ltr">http://127.0.0.1:33071/product.html</div></div></div><div class="body"><div class="block"><h4>اللي اتشاف</h4><p>المعامل id قيمته رقم متسلسل. لو الأرقام دي متتالية، أي حد يقدر يجرّب اللي جنبها.</p></div><div class="block"><h4>أسئلة تتأكد منها بنفسك</h4><ul><li>هل السيرفر بيتحقق إن المستخدم الحالي مسموح له بالمعرّف ده؟</li><li>لو غيّرت الرقم في العنوان، بتشوف بيانات حد تاني؟ (جرّب بحسابين تجريبيين)</li><li>هل الأرقام بتتوقعها بسهولة (تسلسل) ولا عشوائية؟</li></ul></div></div></article><article class="finding"><div class="head"><span class="sev info">للمراجعة</span><div><h3>حقل مبلغ أو سعر جاي من المتصفح</h3><div class="cat" dir="ltr">http://127.0.0.1:33071/order.php</div></div></div><div class="body"><div class="block"><h4>اللي اتشاف</h4><p>الفورم بيبعت price. لو السيرفر بياخد الرقم ده زي ما هو، المشتري بيقدر يغيّره.</p></div><div class="block"><h4>أسئلة تتأكد منها بنفسك</h4><ul><li>هل السيرفر بيحسب السعر من بياناته هو (المنتج والكمية)، ولا بياخد الرقم من الطلب؟</li><li>جرّب تعديل الرقم في الطلب بـ Burp أو devtools: هل السعر اتغيّر في الحفظ؟</li><li>هل الخصومات بتتحقق على السيرفر قبل التطبيق؟</li></ul></div></div></article><article class="finding"><div class="head"><span class="sev info">للمراجعة</span><div><h3>حقول مخفية بتتحكم في القرار</h3><div class="cat" dir="ltr">http://127.0.0.1:33071/order.php</div></div></div><div class="body"><div class="block"><h4>اللي اتشاف</h4><p>الفورم فيه 1 حقل مخفي (price). الحقول دي مش سر — أي حد يفتح devtools بيشوفها ويعدّلها.</p></div><div class="block"><h4>أسئلة تتأكد منها بنفسك</h4><ul><li>أي حقل مخفي بيأثر على السعر أو الصلاحية أو الحالة؟ لازم يتحقق على السيرفر.</li><li>هل الحقل المخفي بيستخدم كتوقيع (hash) للتحقق من عدم التعديل؟</li></ul></div></div></article><article class="finding"><div class="head"><span class="sev info">للمراجعة</span><div><h3>فورم POST بدون توكن CSRF</h3><div class="cat" dir="ltr">http://127.0.0.1:33071/order.php</div></div></div><div class="body"><div class="block"><h4>اللي اتشاف</h4><p>مفيش حقل توكن في الفورم. لو الموقع بيعتمد على الكوكيز بس، موقع تاني يقدر يبعت الفورم باسم المستخدم.</p></div><div class="block"><h4>أسئلة تتأكد منها بنفسك</h4><ul><li>هل الحماية من CSRF موجودة في ترويسة (SameSite&#61;Lax/Strict) بدل التوكن؟</li><li>جرّب ترسل نفس الطلب من صفحة على دومين تاني (بدون كوكيز) — هل اتنفذ؟</li></ul></div></div></article><article class="finding"><div class="head"><span class="sev info">للمراجعة</span><div><h3>تحقق من المدخلات في الواجهة بس</h3><div class="cat" dir="ltr">http://127.0.0.1:33071/order.php</div></div></div><div class="body"><div class="block"><h4>اللي اتشاف</h4><p>الفورم فيه حقول required/pattern. دي بتوقف المستخدم العادي، ومش بتمنع أي حد بيبعت الطلب مباشرة.</p></div><div class="block"><h4>أسئلة تتأكد منها بنفسك</h4><ul><li>هل السيرفر بيرفض نفس القيم الغلط لو اتبعتت مباشرة (بدون المتصفح)؟</li><li>جرّب تبعت قيمة فاضية أو نص في حقل رقمي: هل اترفضت؟</li></ul></div></div></article>
+
+<footer class="report-foot">
+  <h2 class="section">نطاق الفحص وحدوده</h2>
+  <p class="method">
+    الفحص ده قراءة فقط: طلبات GET على صفحات عامة، وقراءة ترويسات، وسؤال DNS، واتصال TLS واحد. مفيش حقن،
+    ولا تخريب، ولا محاولة دخول، ولا تجربة كلمات مرور، ولا أي طلب بيعدّل حاجة في الموقع.
+  </p>
+  <p class="method">
+    يعني إيه "مفيش نتائج"؟ معناه إن الفحوص المحددة في القائمة دي ملقيتش مشكلة. مش معناه إن الموقع آمن.
+    الثغرات المنطقية، وصلاحيات المستخدمين، وثغرات الكود نفسه (زي SQL injection أو IDOR) مش ضمن نطاق الأداة.
+  </p>
+  <p class="method">
+    حدود معروفة: تحليل HTML بيتم بتعابير نمطية مش بمحلّل كامل، فصفحة مكسورة عمداً ممكن تخفي عنها مورد.
+    وفحص المسارات محترم لـ robots.txt، فالمسارات اللي الموقع مانع الزحف عليها مش مفحوصة.
+  </p>
+  <p>تم إنشاء التقرير بواسطة مِرصاد 1.0.0 — أداة مفتوحة المصدر.</p>
+</footer>
+</div>
+</body>
+</html>

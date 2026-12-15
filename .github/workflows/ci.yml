@@ -33,6 +33,9 @@ jobs:
       - name: Unit and integration tests
         run: npm test
 
+      - name: Build the demo report from the bundled fixture
+        run: npm run build:demo
+
       - name: Build the single-file browser page
         run: npm run build:web
 

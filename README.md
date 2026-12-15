@@ -3,8 +3,6 @@
 فاحص أمني للمواقع بيقرا بس. بيطلع تقرير عربي جاهز تسلّمه لصاحب الموقع، وكل مشكلة فيه معاها
 شرحها وخطرها وكود الحل بتاعها.
 
-**شوف شكل التقرير:** https://mirsad-demo-279331076.deed.page/ — صفحة تجربة بتعمل فحص سريع من المتصفح (البريد و HTTPS بس) عشان تشوف شكل النتيجة بالعربي. الأداة نفسها بتشتغل عندك.
-
 **[English version below ↓](#english)**
 
 ---
@@ -22,6 +20,25 @@
 4. **إزاي تتأكد إن الحل اشتغل** — أمر واحد أو خطوة واحدة في المتصفح.
 
 ![تقرير مِرصاد](docs/report.png)
+
+## تجربة من غير تنزيل
+
+`web/` صفحة واحدة تشتغل من المتصفح. أول حاجة فيها **تقرير كامل** لموقع تجريبي مرفق مع المستودع
+(`fixtures/demo-site`)، متولّد مسبقاً بـ `npm run build:demo` وموجود كملف: أول زيارة بتشوف تقرير
+حقيقي في ثانية، من غير ما تفحص أي حاجة ومن غير أي طلب شبكة.
+
+بعد كده فيه فحص اختياري لموقعك، وبشروط:
+
+- **مفيش أي جلب من سيرفر.** الصفحة ملف ساكن. أي فحص بيشتغل في متصفح الزائر: استعلامات DNS عامة
+  لسجلات البريد، وطلب واحد لـ HTTPS. الطلب طلب الزائر، والقواعد اللي بتحكمه هي قواعد متصفحه.
+- **الفحص الحقيقي مقفول** لحد ما الزائر يعلّم على "الموقع ده بتاعي أو عندي إذن بفحصه"، وبعدها بس
+  يتفتح حقل العنوان.
+- **الوحدة النشطة مش موجودة في الصفحة** أصلاً، مش مقفولة — مش مبنية في نسخة المتصفح.
+- **مفيش تخزين ولا لوج ولا إرسال**: مفيش localStorage، ولا تحليلات، ولا إرسال للهدف أو للنتايج لأي
+  مكان. الصفحة دي ملف واحد يشتغل حتى من `file://`.
+
+النسخة اللي على GitHub Pages بتتولد بـ `npm run build:web` (ملف واحد، 148 كيلوبايت، بدون أي طلب خارجي
+غير Cloudflare DNS).
 
 ## التشغيل السريع
 
@@ -189,8 +206,9 @@ node bin/mirsad.js scan https://my-site.com --active --authorized-for my-site.co
 ## الدقة قبل التغطية
 
 قبل الإصدار، الفحص اتشغّل على 16 هدف (11 موقع عام و5 نسخ محلية أعرف سلوكها بالظبط)، وكل نتيجة
-اتأكدت بالإيد. النتايج نزلت من 288 لـ 165، والنتائج الوهمية المعروفة من 47 لصفر — كلها بتضييق
-الفحص مش بتخفيض الخطورة. التفاصيل الكاملة، وكل قاعدة اتغيرت وليه، في
+اتأكدت بالإيد. النتايج نزلت من 288 لـ 165، و47 نتيجة وهمية اتشالت — كلها بتضييق الفحص مش بتخفيض
+الخطورة. الحالة الحالية: **مفيش نتيجة وهمية معروفة على الـ16 هدف اللي اتدققوا**. ده مش وعد بدقة
+عامة؛ كل هدف جديد ممكن يطلع حاجة مش متوقعة. التفاصيل الكاملة، وكل قاعدة اتغيرت وليه، في
 [`docs/false-positive-audit.md`](docs/false-positive-audit.md). الأداة اللي بتشغّل التدقيق ده
 موجودة في `scripts/audit-false-positives.mjs` وتقدر تشغّلها على مواقعك.
 
@@ -248,9 +266,16 @@ no regular expressions, no short explanations. The CVE library is generated from
 CISA KEV by `scripts/sync-cve.mjs`, not typed by hand.
 
 **Accuracy before coverage.** Before release the scanner ran against 16 targets and every finding
-was checked by hand: 288 findings became 165, and the 47 known false positives became zero, all by
-narrowing checks rather than lowering severities. The audit, and the harness that repeats it, are in
+was checked by hand: 288 findings became 165 and the 47 known false positives were removed, all by
+narrowing checks rather than lowering severities. The current state is *no known false positives
+across the 16 audited targets* — not a general accuracy guarantee. The audit, and the harness that repeats it, are in
 `docs/false-positive-audit.md` and `scripts/audit-false-positives.mjs`.
+
+**The browser demo is not a scanning service.** It serves a complete pre-generated report from a
+bundled fixture first, and any live check runs in the visitor's browser (public DNS questions and one
+HTTPS request) after they confirm they own the site. There is no server-side fetching, no storage, no
+logging and no transmission of the target or the results, and the active module is not built into the
+page at all.
 
 **Hardened by design:** target validation and private-range blocking, byte and time caps on every
 request, same-host redirects only, a request rate limiter, robots.txt respected, secrets masked,

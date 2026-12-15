@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>متجر النور — قطع غيار</title>
+</head>
+<body>
+<header>
+  <h1>متجر النور</h1>
+  <nav><a href="/">الرئيسية</a> <a href="/about.html">من نحن</a> <a href="/product.html?id=12">منتج</a></nav>
+</header>
+<main>
+  <p>قطع غيار أصلية، توصيل لكل المحافظات.</p>
+  <form method="post" action="/order.php">
+    <input type="hidden" name="price" value="250">
+    <input type="text" name="name" placeholder="الاسم" required>
+    <input type="text" name="phone" placeholder="الموبايل" required>
+    <button type="submit">اطلب</button>
+  </form>
+</main>
+<script src="/assets/jquery-3.4.1.min.js"></script>
+<script src="/assets/app.js"></script>
+</body>
+</html>

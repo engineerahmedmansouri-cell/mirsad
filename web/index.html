@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>مِرصاد — فحص سريع من المتصفح</title>
-<meta name="description" content="فحص سريع لسجلات البريد و HTTPS من المتصفح، من غير تنزيل. الفحص الكامل في نسخة سطر الأوامر.">
+<title>مِرصاد — تقرير جاهز وفحص سريع من المتصفح</title>
+<meta name="description" content="تقرير أمني عربي جاهز من موقع تجريبي، وفحص اختياري لموقعك من المتصفح من غير تنزيل.">
 <style>
 :root {
   --ink: #14171c; --muted: #5b6472; --line: #e2e6ec; --bg: #fbfcfd;
@@ -17,25 +17,23 @@ body {
   font-family: "Segoe UI", "Noto Naskh Arabic", Tahoma, Arial, sans-serif;
   line-height: 1.85; font-size: 16px;
 }
-.wrap { max-width: 860px; margin: 0 auto; padding: 28px 20px 64px; }
+.wrap { max-width: 900px; margin: 0 auto; padding: 28px 20px 64px; }
 header { border-bottom: 3px solid var(--accent); padding-bottom: 16px; margin-bottom: 24px; }
 h1 { font-size: 30px; margin: 0 0 4px; }
+h2 { font-size: 20px; margin: 34px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
 .sub { color: var(--muted); font-size: 15px; }
-form { display: flex; gap: 10px; flex-wrap: wrap; margin: 22px 0 8px; }
-input[type="text"] {
-  flex: 1 1 320px; padding: 12px 14px; font-size: 16px; border: 1px solid var(--line);
-  border-radius: 10px; background: var(--panel); direction: ltr; text-align: left;
-}
-button {
-  padding: 12px 22px; font-size: 16px; border: 0; border-radius: 10px;
-  background: var(--accent); color: #fff; cursor: pointer; font-family: inherit;
-}
-button:disabled { opacity: .6; cursor: progress; }
-.hint { color: var(--muted); font-size: 14px; }
-.status { margin: 18px 0; color: var(--muted); font-size: 15px; min-height: 24px; }
+.score-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 16px 0 6px; }
+.score { border: 1px solid var(--line); border-radius: 10px; padding: 8px 16px; background: var(--panel); }
+.score b { font-size: 26px; }
+.chip { border-radius: 999px; padding: 2px 11px; font-size: 14px; border: 1px solid var(--line); background: #fff; }
+.chip.critical { border-color: var(--critical); color: var(--critical); }
+.chip.high { border-color: var(--high); color: var(--high); }
+.chip.medium { border-color: var(--medium); color: var(--medium); }
+.chip.low { border-color: var(--low); color: var(--low); }
+.chip.info { border-color: var(--info); color: var(--info); }
 .card {
   background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
-  padding: 16px 18px; margin-bottom: 16px;
+  padding: 16px 18px; margin-bottom: 14px;
 }
 .card h3 { margin: 0 0 6px; font-size: 18px; display: flex; gap: 10px; align-items: center; }
 .sev { font-size: 12px; font-weight: 700; color: #fff; border-radius: 6px; padding: 1px 9px; }
@@ -56,38 +54,66 @@ pre {
 .label { font-size: 13px; color: var(--muted); margin-top: 12px; }
 .note {
   border-inline-start: 3px solid var(--accent); padding: 10px 14px; background: #f4f7f5;
-  border-radius: 8px; font-size: 15px;
+  border-radius: 8px; font-size: 15px; margin: 18px 0;
 }
-footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+form.live { display: flex; gap: 10px; flex-wrap: wrap; margin: 14px 0 6px; }
+input[type="text"] {
+  flex: 1 1 300px; padding: 11px 14px; font-size: 16px; border: 1px solid var(--line);
+  border-radius: 10px; background: var(--panel); direction: ltr; text-align: left;
+}
+input[type="text"]:disabled { background: #eef0f3; color: #98a1ae; }
+button {
+  padding: 11px 20px; font-size: 16px; border: 0; border-radius: 10px;
+  background: var(--accent); color: #fff; cursor: pointer; font-family: inherit;
+}
+button:disabled { opacity: .45; cursor: not-allowed; }
+label.own { display: flex; gap: 9px; align-items: flex-start; font-size: 15px; margin: 6px 0 12px; }
+label.own input { margin-top: 5px; }
+.hint { color: var(--muted); font-size: 14px; }
+.status { margin: 16px 0; color: var(--muted); font-size: 15px; min-height: 24px; }
 a { color: var(--accent); }
+footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <h1>مِرصاد</h1>
-    <div class="sub">فحص سريع من المتصفح، من غير تنزيل. بيقرا سجلات البريد و HTTPS بس — الباقي محتاج نسخة سطر الأوامر.</div>
+    <div class="sub">فاحص أمني بيقرا بس، بيدي تقرير عربي جاهز: كل مشكلة معاها معناها وخطرها وكود حلها.</div>
   </header>
 
-  <form id="scan-form" autocomplete="off">
-    <input id="target" type="text" placeholder="https://example.com" aria-label="عنوان الموقع" spellcheck="false">
-    <button id="run" type="submit">افحص</button>
-  </form>
+  <h2>تقرير جاهز من موقع تجريبي</h2>
   <p class="hint">
-    افحص المواقع اللي بتملكها أو عندك إذن بفحصها بس. الفحص ده قراءة فقط: أسئلة DNS عامة وطلب واحد لـ HTTPS.
+    التقرير ده اتولّد من موقع تجريبي مرفق مع المشروع، فيه نفس الأخطاء اللي بتقع فيها مواقع صغيرة كتير.
+    ظاهر هنا كامل من غير ما تفحص أي حاجة، ومن غير أي طلب شبكة.
   </p>
+  <div id="demo-summary" class="score-row"></div>
+  <p><a id="demo-link" href="./demo-report.html">افتح التقرير الكامل (ملف HTML واحد)</a></p>
+  <div id="demo-results"></div>
 
+  <h2>افحص موقعك</h2>
+  <div class="note">
+    الفحص هنا بيشتغل في متصفحك انت، مش على سيرفر: أسئلة DNS عامة لسجلات البريد، وطلب واحد لـ HTTPS.
+    المتصفح مش قادر يقرا ترويسات رد من دومين تاني، فالباقي (الترويسات، الكوكيز، المسارات، المفاتيح، المنافذ، الزحف)
+    محتاج نسخة سطر الأوامر.
+  </div>
+  <label class="own" for="own">
+    <input type="checkbox" id="own">
+    <span>الموقع ده بتاعي، أو عندي إذن كتابي بفحصه.</span>
+  </label>
+  <form class="live" id="scan-form" autocomplete="off">
+    <input id="target" type="text" placeholder="https://example.com" aria-label="عنوان الموقع" spellcheck="false" disabled>
+    <button id="run" type="submit" disabled>افحص</button>
+  </form>
   <div id="status" class="status" role="status" aria-live="polite"></div>
   <div id="results"></div>
 
-  <div class="note">
-    المتصفح مش قادر يقرا ترويسات رد من دومين تاني (قاعدة CORS). عشان كده الصفحة دي بتفحص اللي ممكن:
-    SPF و DMARC و DKIM و DNSSEC، والوصول على HTTPS. الترويسات الأمنية، والكوكيز، والمسارات المكشوفة،
-    والمفاتيح المسرّبة، والمنافذ، والزحف — كلها في نسخة سطر الأوامر.
-  </div>
-
   <footer>
-    مِرصاد 1.0.0 — مفتوح المصدر برخصة MIT. الصفحة دي ملف واحد، مفيش أي تتبع ولا أي طلب لسيرفر غير Cloudflare DNS.
+    <p>
+      الصفحة دي ملف واحد. مفيش تتبع، ومفيش تخزين، ومفيش إرسال للهدف أو للنتايج لأي مكان.
+      الطلبات الخارجة الوحيدة: Cloudflare DNS (استعلامات DNS عامة)، ولو فعّلت الفحص، طلب واحد للموقع اللي كتبته من متصفحك.
+    </p>
+    <p>مِرصاد 1.1.2 — مفتوح المصدر برخصة MIT.</p>
   </footer>
 </div>
 <script type="module" src="./app.js"></script>
