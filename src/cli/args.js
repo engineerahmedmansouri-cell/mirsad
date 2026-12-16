@@ -14,7 +14,7 @@ export const USAGE = `مِرصاد — فاحص أمني للمواقع، قرا
 خيارات الفحص:
   --html <file>        مسار تقرير HTML (افتراضي: mirsad-report-<host>-<date>.html)
   --json <file>        مسار تقرير JSON (استخدم - للطباعة على stdout)
-  --only <list>        شغّل مجموعات محددة فقط: headers,tls,cookies,paths,secrets,cors,info,assets,email
+  --only <list>        شغّل مجموعات محددة فقط: headers,tls,cookies,paths,secrets,data,cors,info,assets,email
   --skip <list>        استثنِ مجموعات من الفحص
   --timeout <sec>      مهلة كل طلب بالثواني (افتراضي 12)
   --rate <n>           أقصى عدد طلبات في الثانية (افتراضي 4، الحد الأقصى 20)

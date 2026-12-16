@@ -34,6 +34,7 @@ export const CATEGORIES = Object.freeze({
   cookies: 'الكوكيز',
   paths: 'ملفات ونقاط مكشوفة',
   secrets: 'مفاتيح مسرّبة',
+  data: 'قاعدة البيانات',
   cors: 'مشاركة الموارد (CORS)',
   info: 'كشف معلومات',
   assets: 'موارد الصفحة',

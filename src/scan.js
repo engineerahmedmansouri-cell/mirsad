@@ -24,6 +24,8 @@ import { extractResources, analyzeAssets } from './analyze/html.js';
 import { analyzeInfoDisclosure } from './analyze/info.js';
 import { scanSecrets, analyzeSecrets } from './analyze/secrets.js';
 import { scanAdminSurface } from './analyze/bundle.js';
+import { findDataStore, findTableNames, analyzeDatastore } from './analyze/datastore.js';
+import { probeAnonRead } from './discovery/datastore.js';
 import { analyzeTls } from './analyze/tls.js';
 import { PATH_PROBES, analyzePaths, analyzeSourceMaps, analyzeDirectoryListing } from './analyze/paths.js';
 import { analyzeEmail } from './analyze/email.js';
@@ -60,6 +62,7 @@ export const CHECK_GROUPS = [
   'cve',
   'crawl',
   'related',
+  'data',
   'active'
 ];
 
@@ -708,7 +711,7 @@ export async function scan(input, options = {}) {
   //
   // One fetch serves both checks: the same public files are read once for keys
   // and once for admin routes and administrative call names.
-  if (wants('secrets') || wants('discovery')) {
+  if (wants('secrets') || wants('discovery') || wants('data')) {
     const needSecrets = wants('secrets');
     if (needSecrets) onProgress('جاري فحص ملفات الجافاسكريبت بحثاً عن مفاتيح…');
     /** @type {import('./analyze/secrets.js').SecretHit[]} */
@@ -746,6 +749,44 @@ export async function scan(input, options = {}) {
     if (wants('discovery')) {
       for (const bundle of [...inlineBodies, ...loadedBundles]) {
         raw.push(...scanAdminSurface(bundle.body, bundle.label));
+      }
+    }
+
+    // ---- the data store behind the bundle -------------------------------
+    //
+    // A publishable key is public by design; the question is what the server
+    // lets an anonymous caller read with it. Counts only, no rows, no session.
+    if (wants('data')) {
+      const bundleText = [...inlineBodies, ...loadedBundles].map((bundle) => bundle.body).join('\n');
+      const store = findDataStore(bundleText);
+      if (store) {
+        onProgress('جاري فحص قراءة قاعدة البيانات بالمفتاح العام…');
+        try {
+          const probe = await probeAnonRead(store, {
+            names: findTableNames(bundleText),
+            request: async (url, init) => {
+              const response = await limiter.run(() =>
+                safeFetch(url, {
+                  timeoutMs: Math.min(timeoutMs, 10000),
+                  maxBytes: 256 * 1024,
+                  headers: init.headers,
+                  fetchImpl
+                })
+              );
+              return { status: response.status, headers: response.headers, body: response.body };
+            }
+          });
+          raw.push(...analyzeDatastore(probe));
+          notes.push(
+            'قاعدة البيانات: اتسأل عن ' +
+              probe.checked +
+              ' جدول بالمفتاح العام من غير تسجيل دخول، و' +
+              probe.readable.length +
+              ' منهم بيرد بقراءة.'
+          );
+        } catch (error) {
+          notes.push('تعذر فحص قراءة قاعدة البيانات: ' + (error instanceof Error ? error.message : 'خطأ غير معروف'));
+        }
       }
     }
   }

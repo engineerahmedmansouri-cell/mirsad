@@ -4,6 +4,38 @@
 // leaked secret is not fixed by hiding it; it is fixed by replacing it.
 
 export const secretsContent = {
+  'data.anon-read': {
+    title: 'قاعدة البيانات بترد على قراءة مجهولة ({{tables}} من {{checked}})',
+    severity: 'info',
+    category: 'data',
+    explain:
+      'الموقع بيحمّل مفتاح قاعدة البيانات العام (Supabase publishable key) في ملف الجافاسكريبت، وده طبيعي: المفتاح مش سر، والمتصفح بيستخدمه عشان الموقع يشتغل. الفاحص سأل كل جدول في المشروع عن عدد صفوفه بهذا المفتاح ومن غير أي تسجيل دخول: {{tables}} جدول من {{checked}} ردّوا، و{{refused}} رفضوا. اللي ردّوا: {{names}}. بيعدّ صفوف بس (limit=0) ومبينزّلش ولا صف.',
+    risk:
+      'الجداول العلنية فعلاً (لعبة، سؤال اليوم، نصايح، فيديوهات) مفيش عليها خطر، وردّها معناه إن الصلاحيات مظبوطة على غيرها. الخطر بيبقى لو واحد من الجداول دي فيه بيانات ناس أو فلوس — وساعتها أي حد قرا المفتاح من صفحتك يقدر يقراه.',
+    fix: {
+      app: 'الصلاحيات مش في الكود، هي في قاعدة البيانات. في Supabase: Authentication ثم Policies، فعّل Row Level Security على كل جدول، واكتب سياسة قراءة علنية للجداول العلنية بس:\ncreate policy "public read" on public.games for select to anon using (true);\nوأي جدول تاني تسيبه من غير سياسة قراءة = مرفوض للمجهول، وده اللي انت عايزه.',
+      cloudflare: 'مش حل. المفتاح لازم يفضل في المتصفح عشان الموقع يشتغل، والمنع بيتعمل في قاعدة البيانات.'
+    },
+    verify:
+      'من غير تسجيل دخول:\ncurl "https://<project>.supabase.co/rest/v1/<table>?select=*&limit=1" -H "apikey: <المفتاح العام>"\nالجدول اللي المفروض يكون مقفول لازم يرجع 401 أو [] — مش بيانات.',
+    references: ['https://supabase.com/docs/guides/database/postgres/row-level-security']
+  },
+  'data.anon-read.sensitive': {
+    title: 'جداول فيها بيانات أشخاص أو فلوس بترد على قراءة مجهولة ({{tables}})',
+    severity: 'high',
+    category: 'data',
+    explain:
+      'بالمفتاح العام اللي الموقع بيحمّله، ومن غير أي تسجيل دخول، الجداول دي ردّت بقراءة: {{names}}. الفاحص بيعدّ الصفوف بس ومبينزّلش ولا صف. الخط هنا اترفع لإن أسماء الجداول دي عادةً بتحمل بيانات ناس أو فلوس — الاسم مش دليل، عشان كده التقرير بيقولك اللي شافه بالظبط.',
+    risk:
+      'أي حد فتح صفحتك وقرا المفتاح من ملف الجافاسكريبت يقدر يقرا الجدول كله: أسماء، تليفونات، درجات، حسابات، مدفوعات — حسب اللي في الجدول. ده تسريب بيانات مش ثغرة نظرية.',
+    fix: {
+      app: 'فعّل Row Level Security على الجدول فوراً، وشيل سياسة القراءة العلنية منه:\nalter table public.<table> enable row level security;\ndrop policy if exists "public read" on public.<table>;\nوبعدها اقراه من السيرفر أو من حساب مسجّل بس. جرّب الخطوة على جدول واحد الأول واتأكد إن الموقع لسه شغال.',
+      cloudflare: 'مش حل. الحماية لازم تكون في قاعدة البيانات نفسها.'
+    },
+    verify:
+      'curl "https://<project>.supabase.co/rest/v1/<table>?select=*&limit=1" -H "apikey: <المفتاح العام>"\nلازم يرجع 401 أو []. وافتح الموقع بعدها واتأكد إن الشاشات اللي بتقرا من الجدول ده لسه بتشتغل بحساب مسجّل.',
+    references: ['https://supabase.com/docs/guides/database/postgres/row-level-security']
+  },
   'secrets.aws.access-key': {
     title: 'مفتاح AWS ظاهر في ملف جافاسكريبت',
     severity: 'critical',
