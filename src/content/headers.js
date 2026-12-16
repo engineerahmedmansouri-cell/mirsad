@@ -72,6 +72,32 @@ export const headersContent = {
     verify: 'بعد النشر، F12 ثم Console: مفيش سكربت من الموقع نفسه اتمنع، والترويسة Report-Only اختفت من Response Headers.',
     references: ['https://developer.mozilla.org/docs/Web/HTTP/CSP']
   },
+  'headers.csp.meta-only': {
+    title: 'سياسة CSP مكتوبة في وسم meta، مش في ترويسة',
+    severity: 'medium',
+    category: 'headers',
+    explain:
+      'الصفحة فيها سياسة أمان للمحتوى، بس جوّه HTML في وسم <meta http-equiv="Content-Security-Policy"> مش في ترويسة الرد. المتصفح بيلتزم بيها فعلاً، فمش صح نقول "مفيش سياسة". بس الوسم ده مش بيعمل كل حاجة: مفيش فيه frame-ancestors (المتصفح بيتجاهلها جوه meta، فالحماية من التضمين في إطار مش موجودة)، ولا report-uri ولا sandbox، وبيمشي على مستند HTML ده بس — مش على ملفات الجافاسكريبت ولا ردود JSON ولا الصور، وأي حاجة اتحمّلت قبل ما المتصفح يوصل للوسم مش متغطية.',
+    risk: 'الصفحة محمية من سكربت خارجي زي ما السياسة بتقول، لكنها مش محمية من التضمين في إطار موقع تاني (clickjacking)، ومفيش تقارير مخالفات توصلك، وملفات الجافاسكريبت نفسها بتتقدم من غير أي سياسة.',
+    fix: {
+      nginx:
+        'انقل نفس السياسة اللي في الوسم لترويسة الرد، وخدها من الصفحة زي ما هي (مش من المثال):\n' +
+        nginxHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"),
+      apache: apacheHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"),
+      vercel: vercelHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"),
+      netlify: netlifyHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"),
+      cloudflare:
+        'Rules ثم Transform Rules ثم Modify Response Header: اسم الترويسة Content-Security-Policy، والقيمة نفس سياسة الوسم. سيب الوسم مكانه كخط تاني للاحتياط، بس الترويسة هي اللي بتحمي فعلاً.',
+      app:
+        'لو الاستضافة بتاعتك مش بتسمح بترويسات (استضافة ثابتة مجانية مثلاً)، الوسم هو أقصى حاجة تقدر تعملها. ساعتها ضيف X-Frame-Options: DENY من إعدادات الاستضافة لو متاحة، لأنها البديل الوحيد لحماية التضمين.'
+    },
+    verify:
+      'من الطرفية: curl -sI https://موقعك | grep -i content-security-policy — لازم يرجع سطر الترويسة. وبعدها F12 ثم Network ثم أول طلب، وشوف Response Headers. لو الترويسة ظهرت، الوسم مش محتاج تتشال، بس الترويسة هي اللي بتغطي كل الردود.',
+    references: [
+      'https://developer.mozilla.org/docs/Web/HTTP/Headers/Content-Security-Policy',
+      'https://developer.mozilla.org/docs/Web/HTTP/Headers/Content-Security-Policy/frame-ancestors'
+    ]
+  },
   'headers.csp.no-script-directive': {
     title: 'السياسة بدون script-src أو default-src',
     severity: 'medium',

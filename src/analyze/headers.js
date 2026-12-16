@@ -45,14 +45,56 @@ export function splitPolicies(header) {
     .filter(Boolean);
 }
 
+/**
+ * Read a CSP that ships inside the HTML as a <meta http-equiv> tag.
+ *
+ * A meta policy is real: browsers enforce it. It is also weaker than the same
+ * policy in a header, which is why the caller reports it separately instead of
+ * calling it missing or calling it done. What a meta policy cannot do:
+ *   - set frame-ancestors (the directive is ignored there, so framing stays open);
+ *   - set report-uri / report-to / sandbox;
+ *   - protect any response that is not this HTML document (JS, JSON, images);
+ *   - cover anything the browser loaded before it reached the tag.
+ *
+ * @param {string} html
+ * @returns {{policies: string[], reportOnly: boolean}|null}
+ */
+export function extractMetaCsp(html) {
+  const source = String(html || '');
+  if (!source) return null;
+  /** @type {string[]} */
+  const policies = [];
+  let reportOnly = false;
+  const metaTag = /<meta\b([^>]*)>/gi;
+  let match;
+  while ((match = metaTag.exec(source))) {
+    const attributes = match[1] || '';
+    const equiv = /\bhttp-equiv\s*=\s*("([^"]*)"|'([^']*)'|([^\s>]+))/i.exec(attributes);
+    if (!equiv) continue;
+    const name = String(equiv[2] ?? equiv[3] ?? equiv[4] ?? '').trim().toLowerCase();
+    if (name !== 'content-security-policy' && name !== 'content-security-policy-report-only') continue;
+    const content = /\bcontent\s*=\s*("([^"]*)"|'([^']*)'|([^\s>]+))/i.exec(attributes);
+    if (!content) continue;
+    const value = String(content[2] ?? content[3] ?? content[4] ?? '').trim();
+    if (!value) continue;
+    if (name === 'content-security-policy-report-only') reportOnly = true;
+    else policies.push(value);
+  }
+  if (!policies.length && !reportOnly) return null;
+  return { policies, reportOnly };
+}
+
 const SCRIPT_LIKE = ['script-src', 'script-src-elem', 'default-src'];
 const FRAME_LIKE = ['frame-ancestors'];
 
 /**
  * @param {Record<string, string|string[]>} headers
+ * @param {{html?: string}} [options] the page body, when the caller has it: a
+ *   CSP can arrive in a <meta> tag instead of a header, and calling that
+ *   "missing" is wrong.
  * @returns {import('../core/findings.js').RawFinding[]}
  */
-export function analyzeHeaders(headers) {
+export function analyzeHeaders(headers, options = {}) {
   /** @type {import('../core/findings.js').RawFinding[]} */
   const findings = [];
   const get = (name) => {
@@ -64,18 +106,31 @@ export function analyzeHeaders(headers) {
   // ---- CSP ---------------------------------------------------------------
   const cspHeader = get('content-security-policy');
   const reportOnly = get('content-security-policy-report-only');
-  const policies = splitPolicies(cspHeader);
+  const headerPolicies = splitPolicies(cspHeader);
+  const meta = options.html ? extractMetaCsp(options.html) : null;
+
+  /** @type {{policy: string, from: 'header'|'meta'}[]} */
+  const policies = headerPolicies.map((policy) => ({ policy, from: 'header' }));
 
   if (!policies.length) {
-    findings.push(
-      finding(
-        reportOnly ? 'headers.csp.report-only' : 'headers.csp.missing',
-        reportOnly ? oneLine(reportOnly).slice(0, 120) : 'لا توجد ترويسة Content-Security-Policy في رد الصفحة.'
-      )
-    );
+    if (reportOnly) {
+      findings.push(finding('headers.csp.report-only', oneLine(reportOnly).slice(0, 120)));
+    } else if (meta && meta.reportOnly && !meta.policies.length) {
+      findings.push(finding('headers.csp.report-only', 'CSP في وسم meta بوضع المراقبة فقط.'));
+    } else if (meta && meta.policies.length) {
+      // A meta policy is enforced, so "missing" would be false. It is still not
+      // a header policy: the report says what it cannot do and keeps the
+      // directive checks honest by running them on the meta text.
+      findings.push(
+        finding('headers.csp.meta-only', oneLine(meta.policies[0]).slice(0, 140))
+      );
+      for (const policy of meta.policies) policies.push({ policy, from: 'meta' });
+    } else {
+      findings.push(finding('headers.csp.missing', 'لا توجد ترويسة Content-Security-Policy في رد الصفحة.'));
+    }
   }
 
-  for (const policy of policies) {
+  for (const { policy, from } of policies) {
     const directives = parseCsp(policy);
     const scriptValues = [];
     for (const name of SCRIPT_LIKE) {
@@ -115,7 +170,7 @@ export function analyzeHeaders(headers) {
     if (!directives.has('base-uri')) {
       findings.push(finding('headers.csp.no-base-uri', 'لا يوجد base-uri'));
     }
-    if (!directives.has('frame-ancestors')) {
+    if (from === 'header' && !directives.has('frame-ancestors')) {
       findings.push(finding('headers.csp.no-frame-ancestors', 'لا يوجد frame-ancestors'));
     }
     if (directives.has('upgrade-insecure-requests') === false && policies.length === 1) {
@@ -147,7 +202,9 @@ export function analyzeHeaders(headers) {
 
   // ---- Framing -----------------------------------------------------------
   const xfo = get('x-frame-options');
-  const cspHasFrameAncestors = policies.some((policy) => parseCsp(policy).has('frame-ancestors'));
+  // Only a header policy can set frame-ancestors; browsers ignore it inside a
+  // meta tag, so a meta policy must not silence the framing finding.
+  const cspHasFrameAncestors = headerPolicies.some((policy) => parseCsp(policy).has('frame-ancestors'));
   if (!xfo && !cspHasFrameAncestors) {
     findings.push(finding('headers.frame.missing', 'لا X-Frame-Options ولا frame-ancestors.'));
   } else if (xfo) {

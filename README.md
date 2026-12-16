@@ -77,11 +77,11 @@ node bin/mirsad.js checks
 
 | المجموعة | اللي بيتفحص |
 | --- | --- |
-| `headers` | CSP (جودة السياسة مش وجودها بس)، HSTS، الحماية من التضمين، nosniff، Referrer، Permissions-Policy، COOP، تحويل HTTP لـ HTTPS |
+| `headers` | CSP (جودة السياسة مش وجودها بس، وسواء كانت في ترويسة أو في وسم meta)، HSTS، الحماية من التضمين، nosniff، Referrer، Permissions-Policy، COOP، تحويل HTTP لـ HTTPS |
 | `tls` | صلاحية الشهادة وانتهاؤها، TLS 1.0/1.1، حزم التشفير الضعيفة، وتقدير حرفي للاتصال |
 | `cookies` | Secure و HttpOnly و SameSite والعمر الطويل |
 | `paths` | .git، .env، .svn، النسخ الاحتياطية، source maps، عرض المجلدات، phpinfo، نقاط التشخيص، security.txt |
-| `discovery` | قايمة مسارات مدمجة (أكتر من 200 مسار) مع مقارنة بصفحة الخطأ الحقيقية |
+| `discovery` | قايمة مسارات مدمجة (أكتر من 200 مسار) مع مقارنة بصفحة الخطأ الحقيقية، وإشارات لوحة التحكم في ملفات الجافاسكريبت العامة |
 | `ports` | 21 منفذ شائع، بفحص اتصال TCP واحد لكل منفذ |
 | `secrets` | مفاتيح AWS و Google و Stripe و Supabase و OpenAI و Anthropic و GitHub و Slack والمفاتيح الخاصة، ونصوص عشوائية عالية العشوائية — كلها مقنّعة في التقرير |
 | `cors` | عكس الـ Origin، قبول null، النجم مع credentials |

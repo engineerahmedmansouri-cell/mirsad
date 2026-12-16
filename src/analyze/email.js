@@ -10,6 +10,8 @@ import { cleanText } from '../core/text.js';
  * @property {{ok: boolean, records: string[], error: string|null}} dmarc
  * @property {{checked: string[], found: string[]}} dkim
  * @property {{signed: boolean, error: string|null}} dnssec
+ * @property {{suffix: string, name: string}|null} [platform] set when the
+ *   hostname belongs to a hosting platform that owns the DNS zone
  */
 
 /**
@@ -31,6 +33,10 @@ export function analyzeEmail(records) {
     if (spfRecords.length === 0) {
       if (parentHasSpf) {
         findings.push(finding('email.spf.parent-policy', parent.domain, { parent: parent.domain }));
+      } else if (records.platform) {
+        findings.push(
+          finding('email.spf.platform-managed', records.platform.suffix, { platform: records.platform.suffix })
+        );
       } else {
         findings.push(finding('email.spf.missing', 'لا يوجد سجل TXT يبدأ بـ v=spf1 للنطاق ' + records.domain));
       }
@@ -63,6 +69,10 @@ export function analyzeEmail(records) {
     if (dmarcRecords.length === 0) {
       if (parentHasDmarc) {
         findings.push(finding('email.dmarc.parent-policy', parent.domain, { parent: parent.domain }));
+      } else if (records.platform) {
+        findings.push(
+          finding('email.dmarc.platform-managed', records.platform.suffix, { platform: records.platform.suffix })
+        );
       } else {
         findings.push(finding('email.dmarc.missing', 'لا يوجد سجل DMARC على _dmarc.' + records.domain));
       }

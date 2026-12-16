@@ -41,7 +41,7 @@ Standard 4.0.3**. الأرقام بتاعة البنود هي بتاعة الم�
 | WSTG-INFO-02 | بصمة السيرفر | مغطى | `info.server-version` `info.powered-by` |  |
 | WSTG-INFO-03 | مراجعة ملفات السيرفر الوصفية (robots، sitemap، security.txt) | جزئي | `paths.security-txt.missing` `paths.admin.panel` | بيتقرا robots.txt ويحترمه، وبيتفحص security.txt. sitemap.xml بيتجاب كمسار بس، مش بيتحلل كخريطة. |
 | WSTG-INFO-04 | تعداد التطبيقات على نفس السيرفر | جزئي | `related` | فيه جرد للنطاقات المرتبطة من سجلات الشهادات. تعداد الـ virtual hosts على نفس العنوان مش موجود. |
-| WSTG-INFO-05 | مراجعة محتوى الصفحات والمفاتيح المسرّبة في الأصول | مغطى | `info.meta-generator` `secrets.aws.access-key` `secrets.openai.key` `secrets.anthropic.key` `secrets.stripe.secret-key` `secrets.stripe.publishable` `secrets.supabase.service-role` `secrets.supabase.secret-key` `secrets.supabase.publishable` `secrets.github.token` `secrets.slack.token` `secrets.google.api-key` `secrets.private-key` | بيقرا وسم generator، ويفحص حزم الجافاسكريبت والسكربتات المدمجة بحثاً عن مفاتيح بأنماط معروفة، ومقنّعة في التقرير. تعليقات HTML اللي فيها ملاحظات مطورين مش بتتحلل. |
+| WSTG-INFO-05 | مراجعة محتوى الصفحات والمفاتيح المسرّبة في الأصول | مغطى | `info.meta-generator` `secrets.aws.access-key` `secrets.openai.key` `secrets.anthropic.key` `secrets.stripe.secret-key` `secrets.stripe.publishable` `secrets.supabase.service-role` `secrets.supabase.secret-key` `secrets.supabase.publishable` `secrets.github.token` `secrets.slack.token` `secrets.google.api-key` `secrets.private-key` `discovery.admin-surface` | بيقرا وسم generator، ويفحص حزم الجافاسكريبت والسكربتات المدمجة بحثاً عن مفاتيح بأنماط معروفة، ومقنّعة في التقرير. تعليقات HTML اللي فيها ملاحظات مطورين مش بتتحلل. |
 | WSTG-INFO-06 | تحديد نقاط الدخول | مغطى | `crawl` |  |
 | WSTG-INFO-07 | رسم مسارات التنفيذ | جزئي | `crawl` | الزحف بيوصل 10 صفحات بعمق 2. موقع كبير بيتقص، والتقرير بيقول كده. |
 | WSTG-INFO-08 | بصمة إطار العمل | مغطى | `info.powered-by` `info.framework-version` `cve` |  |
@@ -53,7 +53,7 @@ Standard 4.0.3**. الأرقام بتاعة البنود هي بتاعة الم�
 | البند | اللي بيتفحص | الحالة | الفحص | ملاحظة |
 | --- | --- | --- | --- | --- |
 | WSTG-CONF-01 | إعداد البنية التحتية للشبكة | غير مغطى | — | محتاج وصول للسيرفر أو للشبكة من جوه. |
-| WSTG-CONF-02 | إعداد منصة التطبيق والترويسات الأمنية | مغطى | `info.server-version` `info.powered-by` `info.framework-version` `info.verbose-error` `paths.debug.endpoint` `headers.csp.missing` `headers.csp.report-only` `headers.csp.no-script-directive` `headers.csp.unsafe-inline` `headers.csp.unsafe-eval` `headers.csp.wildcard` `headers.csp.data-script` `headers.csp.no-object-src` `headers.csp.no-base-uri` `headers.csp.no-upgrade-insecure` `headers.nosniff.missing` `headers.referrer.missing` `headers.referrer.unsafe` `headers.permissions-policy.missing` | الترويسات الأمنية بجودتها (سياسة CSP نفسها، مش وجودها)، وإصدارات ظاهرة، ورسائل خطأ مفصلة، ونقاط تشخيص مفتوحة. |
+| WSTG-CONF-02 | إعداد منصة التطبيق والترويسات الأمنية | مغطى | `info.server-version` `info.powered-by` `info.framework-version` `info.verbose-error` `paths.debug.endpoint` `headers.csp.missing` `headers.csp.report-only` `headers.csp.meta-only` `headers.csp.no-script-directive` `headers.csp.unsafe-inline` `headers.csp.unsafe-eval` `headers.csp.wildcard` `headers.csp.data-script` `headers.csp.no-object-src` `headers.csp.no-base-uri` `headers.csp.no-upgrade-insecure` `headers.nosniff.missing` `headers.referrer.missing` `headers.referrer.unsafe` `headers.permissions-policy.missing` | الترويسات الأمنية بجودتها (سياسة CSP نفسها، مش وجودها)، وإصدارات ظاهرة، ورسائل خطأ مفصلة، ونقاط تشخيص مفتوحة. |
 | WSTG-CONF-03 | معالجة امتدادات الملفات | جزئي | `paths.sourcemap.exposed` `paths.backup.exposed` `paths.ds-store.exposed` `paths.svn.exposed` `paths.phpinfo.exposed` `paths.directory-listing` | امتدادات حساسة معروفة بس. سلوك السيرفر مع امتدادات غريبة (مثل .php.jpg) محتاج رفع ملفات. |
 | WSTG-CONF-04 | ملفات النسخ الاحتياطي والملفات المرجعية | مغطى | `paths.backup.exposed` `paths.git.exposed` `paths.env.exposed` `paths.svn.exposed` `paths.ds-store.exposed` `discovery.path.sensitive` `discovery.path.found` |  |
 | WSTG-CONF-05 | واجهات الإدارة | جزئي | `paths.admin.panel` `wp.readme.exposed` `wp.xmlrpc.enabled` `wp.rest-api.open` `paths.phpinfo.exposed` `paths.directory-listing` | بيقول إن لوحة إدارة موجودة ومتاحة. جودة الحماية نفسها (كلمة مرور، 2FA) مش بتتفحص. |
@@ -194,8 +194,8 @@ Standard 4.0.3**. الأرقام بتاعة البنود هي بتاعة الم�
 
 | البند | اللي بيتفحص | الحالة | الفحص | ملاحظة |
 | --- | --- | --- | --- | --- |
-| MIRSAD-EMAIL-01 | SPF — مين مسموح له يبعت بريد باسم النطاق | مغطى | `email.spf.missing` `email.spf.permissive` `email.spf.multiple` `email.spf.no-all` `email.spf.too-many-lookups` `email.spf.parent-policy` |  |
-| MIRSAD-EMAIL-02 | DMARC — السياسة لما SPF أو DKIM يفشل | مغطى | `email.dmarc.missing` `email.dmarc.policy-none` `email.dmarc.no-reporting` `email.dmarc.no-subdomain-policy` `email.dmarc.parent-policy` |  |
+| MIRSAD-EMAIL-01 | SPF — مين مسموح له يبعت بريد باسم النطاق | مغطى | `email.spf.missing` `email.spf.permissive` `email.spf.multiple` `email.spf.no-all` `email.spf.too-many-lookups` `email.spf.parent-policy` `email.spf.platform-managed` |  |
+| MIRSAD-EMAIL-02 | DMARC — السياسة لما SPF أو DKIM يفشل | مغطى | `email.dmarc.missing` `email.dmarc.policy-none` `email.dmarc.no-reporting` `email.dmarc.no-subdomain-policy` `email.dmarc.parent-policy` `email.dmarc.platform-managed` |  |
 | MIRSAD-EMAIL-03 | DKIM — توقيع الرسائل الصادرة | جزئي | `email.dmarc.missing` | بيتأكد إن DKIM مش بيظهر في المحددات الشائعة، وده مش دليل على غيابه. اكتشاف المحدد الحقيقي محتاج مزوّد البريد أو ترويسة رسالة. |
 | MIRSAD-EMAIL-04 | DNSSEC — توقيع ردود DNS | مغطى | `email.dnssec.missing` |  |
 | MIRSAD-PORTS-01 | منافذ مفتوحة على الإنترنت | مغطى | `ports.open.high-risk` `ports.open.other` | اتصال TCP واحد لكل منفذ من قايمة قصيرة معلنة. مش بديل عن nmap، ومكتوب كده في التقرير. |
@@ -227,7 +227,7 @@ Standard 4.0.3**. الأرقام بتاعة البنود هي بتاعة الم�
 | V11 Business Logic | جزئي | `crawl` | خريطة أسئلة بس. الحكم محتاج إنسان. |
 | V12 Files and Resources | جزئي | `paths.backup.exposed` `paths.git.exposed` `paths.env.exposed` `paths.sourcemap.exposed` | الملفات المكشوفة اللي ليها مسار معروف. رفع الملفات خارج النطاق. |
 | V13 API and Web Service | جزئي | `cors.origin-reflected` `cors.origin-null` `cors.wildcard-credentials` | CORS ومسارات API شائعة. صلاحيات الـ API محتاجة حسابات. |
-| V14 Configuration | مغطى | `headers.csp.missing` `headers.nosniff.missing` `headers.referrer.missing` `headers.permissions-policy.missing` `paths.debug.endpoint` `paths.directory-listing` `info.powered-by` |  |
+| V14 Configuration | مغطى | `headers.csp.missing` `headers.csp.meta-only` `headers.nosniff.missing` `headers.referrer.missing` `headers.permissions-policy.missing` `paths.debug.endpoint` `paths.directory-listing` `info.powered-by` |  |
 
 ## اللي الأداة مش بتعمله، والسبب
 

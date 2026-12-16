@@ -1,6 +1,32 @@
 // Email and domain posture findings.
 
 export const emailContent = {
+  'email.spf.platform-managed': {
+    title: 'SPF مش من حقك على نطاق {{platform}}',
+    severity: 'info',
+    category: 'email',
+    explain:
+      'الموقع ده على نطاق فرعي من {{platform}}، والنطاق ده مش ملكك: السجلات بتاعت {{platform}} نفسها، ومفيش طريقة تنشر عليها سجل TXT خاص بك. عشان كده مفيش SPF، وده مش إهمال منك ولا حاجة تقدر تصلحها من هنا.',
+    risk: 'مفيش خطر على الموقع نفسه. الخطر الوحيد لو حد بيبعت بريد باسم النطاق ده، وساعتها اللي بيحمله هو سجلات {{platform}} مش سجلاتك.',
+    fix: {
+      app: 'لو محتاج تبعت بريد موثوق: اشتري دومين خاص بك، اربط الموقع عليه، وبعدها ضيف SPF و DMARC على الدومين بتاعك. لحد ساعتها، ابعت البريد من مزوّد (Gmail أو Zoho) ومتستخدمش اسم {{platform}} في عنوان المرسل.'
+    },
+    verify: 'dig TXT ' + 'موقعك' + ' +short — لو رجع فاضي، ده طبيعي على {{platform}}. التأكيد الحقيقي بيبقى على الدومين بتاعك بعد ما تربطه.',
+    references: ['https://datatracker.ietf.org/doc/html/rfc7208']
+  },
+  'email.dmarc.platform-managed': {
+    title: 'DMARC مش من حقك على نطاق {{platform}}',
+    severity: 'info',
+    category: 'email',
+    explain:
+      'DMARC بيتكتب على _dmarc.النطاق، والنطاق هنا بتاع {{platform}} مش بتاعك، فمفيش سجل ومفيش طريقة تضيفه. الأداة بتقولك الحقيقة بدل ما تسجّل "سجل ناقص" على حاجة خارج سيطرتك.',
+    risk: 'مفيش خطر على الموقع. التزوير باسم النطاق ده مسؤولية {{platform}}، مش مسؤوليتك.',
+    fix: {
+      app: 'نفس الحل: دومين خاص بك، وبعدها سجل _dmarc عليه بـ p=reject و rua لعنوانك. قبل كده متستخدمش اسم {{platform}} كعنوان مرسل في أي بريد.'
+    },
+    verify: 'dig TXT _dmarc.' + 'موقعك' + ' +short — فاضي على {{platform}}، وده متوقع. بعد ربط الدومين بتاعك، نفس الأمر لازم يرجع سجل DMARC.',
+    references: ['https://datatracker.ietf.org/doc/html/rfc7489']
+  },
   'email.spf.parent-policy': {
     title: 'SPF مش على النطاق الفرعي، لكن موجود على {{parent}}',
     severity: 'info',

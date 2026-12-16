@@ -61,7 +61,8 @@
         "secrets.github.token",
         "secrets.slack.token",
         "secrets.google.api-key",
-        "secrets.private-key"
+        "secrets.private-key",
+        "discovery.admin-surface"
       ],
       "note": "بيقرا وسم generator، ويفحص حزم الجافاسكريبت والسكربتات المدمجة بحثاً عن مفاتيح بأنماط معروفة، ومقنّعة في التقرير. تعليقات HTML اللي فيها ملاحظات مطورين مش بتتحلل."
     },
@@ -137,6 +138,7 @@
         "paths.debug.endpoint",
         "headers.csp.missing",
         "headers.csp.report-only",
+        "headers.csp.meta-only",
         "headers.csp.no-script-directive",
         "headers.csp.unsafe-inline",
         "headers.csp.unsafe-eval",
@@ -890,7 +892,8 @@
         "email.spf.multiple",
         "email.spf.no-all",
         "email.spf.too-many-lookups",
-        "email.spf.parent-policy"
+        "email.spf.parent-policy",
+        "email.spf.platform-managed"
       ]
     },
     {
@@ -903,7 +906,8 @@
         "email.dmarc.policy-none",
         "email.dmarc.no-reporting",
         "email.dmarc.no-subdomain-policy",
-        "email.dmarc.parent-policy"
+        "email.dmarc.parent-policy",
+        "email.dmarc.platform-managed"
       ]
     },
     {
@@ -1071,6 +1075,7 @@
       "status": "covered",
       "checks": [
         "headers.csp.missing",
+        "headers.csp.meta-only",
         "headers.nosniff.missing",
         "headers.referrer.missing",
         "headers.permissions-policy.missing",

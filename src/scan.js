@@ -23,12 +23,14 @@ import { analyzeCors, PROBE_ORIGIN } from './analyze/cors.js';
 import { extractResources, analyzeAssets } from './analyze/html.js';
 import { analyzeInfoDisclosure } from './analyze/info.js';
 import { scanSecrets, analyzeSecrets } from './analyze/secrets.js';
+import { scanAdminSurface } from './analyze/bundle.js';
 import { analyzeTls } from './analyze/tls.js';
 import { PATH_PROBES, analyzePaths, analyzeSourceMaps, analyzeDirectoryListing } from './analyze/paths.js';
 import { analyzeEmail } from './analyze/email.js';
 import { checkResolvedAddresses } from './node/resolve.js';
 import { probeTls } from './node/tls-probe.js';
 import { collectEmailRecords } from './core/dns.js';
+import { platformFor } from './core/platforms.js';
 import { loadTemplates, runTemplates } from './templates/engine.js';
 import { probePorts } from './discovery/ports.js';
 import { loadWordlist, discoverPaths } from './discovery/wordlist.js';
@@ -237,7 +239,7 @@ export async function scan(input, options = {}) {
 
   // ---- header, cookie, CORS, info, asset checks -------------------------
   if (page) {
-    if (wants('headers')) raw.push(...analyzeHeaders(page.headers));
+    if (wants('headers')) raw.push(...analyzeHeaders(page.headers, { html: page.body }));
     if (wants('cookies')) {
       const cookies = /** @type {string[]} */ (page.headers['set-cookie'] || []);
       raw.push(...analyzeCookies(cookies));
@@ -702,31 +704,50 @@ export async function scan(input, options = {}) {
     }
   }
 
-  // ---- secrets in shipped JavaScript ------------------------------------
-  if (wants('secrets')) {
-    onProgress('جاري فحص ملفات الجافاسكريبت بحثاً عن مفاتيح…');
+  // ---- shipped JavaScript: secrets, and what the bundle says about admin --
+  //
+  // One fetch serves both checks: the same public files are read once for keys
+  // and once for admin routes and administrative call names.
+  if (wants('secrets') || wants('discovery')) {
+    const needSecrets = wants('secrets');
+    if (needSecrets) onProgress('جاري فحص ملفات الجافاسكريبت بحثاً عن مفاتيح…');
     /** @type {import('./analyze/secrets.js').SecretHit[]} */
     const hits = [];
-    if (resources?.inlineScripts?.length) {
-      for (const inline of resources.inlineScripts) {
-        hits.push(...scanSecrets(inline, { source: stripQuery(finalUrl) + ' (سكربت مدمج)', generic: false }));
+    /** @type {{label: string, body: string}[]} */
+    const inlineBodies = (resources?.inlineScripts || []).map((body) => ({
+      label: stripQuery(finalUrl) + ' (سكربت مدمج)',
+      body
+    }));
+    if (needSecrets) {
+      for (const inline of inlineBodies) {
+        hits.push(...scanSecrets(inline.body, { source: inline.label, generic: false }));
       }
     }
     const bundles = (resources?.scriptUrls || [])
       .filter((url) => url.startsWith(target.origin))
       .slice(0, maxScripts);
 
+    /** @type {{label: string, body: string}[]} */
+    const loadedBundles = [];
     for (const bundleUrl of bundles) {
       try {
         const response = await limiter.run(() =>
           safeFetch(bundleUrl, { timeoutMs: Math.min(timeoutMs, 10000), maxBytes: 512 * 1024, fetchImpl })
         );
-        if (response.body) hits.push(...scanSecrets(response.body, { source: stripQuery(bundleUrl) }));
+        if (!response.body) continue;
+        const label = stripQuery(bundleUrl);
+        loadedBundles.push({ label, body: response.body });
+        if (needSecrets) hits.push(...scanSecrets(response.body, { source: label }));
       } catch {
         notes.push('تعذر تحميل ' + stripQuery(bundleUrl) + ' لفحص المفاتيح.');
       }
     }
-    raw.push(...analyzeSecrets(hits));
+    if (needSecrets) raw.push(...analyzeSecrets(hits));
+    if (wants('discovery')) {
+      for (const bundle of [...inlineBodies, ...loadedBundles]) {
+        raw.push(...scanAdminSurface(bundle.body, bundle.label));
+      }
+    }
   }
 
   // ---- email and domain posture ----------------------------------------
@@ -735,6 +756,10 @@ export async function scan(input, options = {}) {
     const registrable = target.hostname.replace(/^www\./, '');
     try {
       const records = await collectEmailRecords(registrable, { fetchImpl });
+      // A hostname under a hosting platform (workers.dev, vercel.app, deed.page
+      // …) has a DNS zone the owner cannot edit. Saying "SPF missing" there is
+      // a finding nobody can close, so the report names the real situation.
+      records.platform = platformFor(registrable);
       // A host under a shared zone (shop.example.com, or anything on a hosting
       // provider's domain) cannot publish SPF or DMARC for itself. If the zone
       // above it already has them, that is a note, not a finding against this
