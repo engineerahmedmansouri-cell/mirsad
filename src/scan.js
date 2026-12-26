@@ -41,6 +41,7 @@ import { discoverRelatedHosts } from './discovery/hosts.js';
 import { inventoryHosts } from './discovery/inventory.js';
 import { detectTechnologies } from './cve/detect.js';
 import { loadCveLibrary, matchCves } from './cve/library.js';
+import { lookupComponents } from './cve/nvd-products.js';
 import { WP_PROBES, analyzeWordPress, looksLikeWordPress } from './analyze/wordpress.js';
 import { crawlSite } from './crawl/crawl.js';
 import { analyzeLogic } from './crawl/logic.js';
@@ -147,6 +148,8 @@ export async function scan(input, options = {}) {
     probePorts: doPorts = true,
     discover = true,
     cve = true,
+    cveLive = true,
+    cveMaxQueries = 8,
     crawl = true,
     related = null,
     maxCrawlPages = 10,
@@ -171,6 +174,8 @@ export async function scan(input, options = {}) {
   let detectedTech = [];
   /** @type {any} */
   let relatedReport = null;
+  /** @type {{items: any[], vulnerable: any[], meta: any}|null} */
+  let cveLiveReport = null;
   const wants = (group) => groupEnabled(group, only, skip);
 
   // The active module is gated twice: once here and once in the CLI. A library
@@ -670,6 +675,34 @@ export async function scan(input, options = {}) {
     if (detectedTech.length && !versioned) {
       notes.push('التقنيات اتعرّفت لكن الإصدارات مش مقروءة، فمفيش مطابقة CVE. ده متوقع على المواقع اللي بتخفي إصداراتها.');
     }
+
+    if (cveLive && versioned) {
+      onProgress('سؤال قاعدة NVD عن إصدارات المكونات…');
+      try {
+        cveLiveReport = await lookupComponents(detectedTech, {
+          fetchImpl,
+          maxQueries: cveMaxQueries
+        });
+        const meta = cveLiveReport.meta;
+        const found = cveLiveReport.vulnerable.length;
+        notes.push(
+          'NVD: ' +
+            meta.checked +
+            ' مكوّن بإصدار مقروء، ' +
+            found +
+            ' منهم ليهم ثغرات معروفة. ' +
+            (meta.source === 'live'
+              ? 'البيانات جايّة من NVD الآن.'
+              : meta.source === 'cache'
+                ? 'البيانات من كاش محلي بتاريخ ' + (meta.cacheDate || 'غير معروف') + '.'
+                : 'مفيش بيانات NVD متاحة، والفحص كمّل من غيرها.')
+        );
+        if (meta.failed) notes.push('NVD رفض ' + meta.failed + ' طلب (حد المعدل أو الشبكة)، واتستخدم الكاش لو موجود.');
+        if (meta.skipped) notes.push('اتخطّى ' + meta.skipped + ' مكوّن عشان ما نعديش حد الطلبات.');
+      } catch (error) {
+        notes.push('سؤال NVD وقع: ' + (error?.message || error) + '. الفحص كمّل من غير بيانات NVD.');
+      }
+    }
   }
 
   // ---- crawl and business-logic map ------------------------------------
@@ -865,6 +898,7 @@ export async function scan(input, options = {}) {
     logic: logicMap,
     related: relatedReport,
     detected: detectedTech,
+    cveLive: cveLiveReport,
     robots: { fetched: robots.fetched, error: robots.error, skippedPaths: robotsSkipped }
   };
 }

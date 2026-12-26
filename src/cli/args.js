@@ -23,6 +23,8 @@ export const USAGE = `مِرصاد — فاحص أمني للمواقع، قرا
   --no-discovery       بدون فحص المسارات الإضافية (القايمة المدمجة)
   --no-ports           بدون فحص المنافذ
   --no-crawl           بدون زحف وخريطة الموقع
+  --no-cve-live        بدون سؤال قاعدة NVD عن إصدارات المكونات
+  --cve-max-queries N  حد استعلامات NVD في الفحص الواحد (افتراضي 8)
   --related            ابحث عن نطاقات مرتبطة (سجلات شهادات + DNS عام) واعمل جرد من غير اتصال
   --related-scan       اتصل بالنطاقات المرتبطة المكتشفة وافحصها فحصاً خفيفاً (حد أقصى 5 افتراضياً)
   --related-max <n>    أقصى عدد نطاقات يتم الاتصال بها (1-20)
@@ -97,6 +99,8 @@ export function parseArgs(argv) {
     relatedScan: false,
     relatedMax: 5,
     cve: true,
+    cveLive: true,
+    cveMaxQueries: 8,
     wp: true,
     sarif: null,
     csv: null,
@@ -192,6 +196,12 @@ export function parseArgs(argv) {
         break;
       case '--no-crawl':
         options.crawl = false;
+        break;
+      case '--no-cve-live':
+        options.cveLive = false;
+        break;
+      case '--cve-max-queries':
+        options.cveMaxQueries = Math.max(0, Number(args[++index]) || 0);
         break;
       case '--related':
         options.related = true;

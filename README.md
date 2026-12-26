@@ -5,10 +5,25 @@
 [![ci](https://github.com/engineerahmedmansouri-cell/mirsad/actions/workflows/ci.yml/badge.svg)](https://github.com/engineerahmedmansouri-cell/mirsad/actions/workflows/ci.yml)
 
 - Version 1.4.0, MIT licensed, zero dependencies, Node 20 or newer
-- 114 tests passing, 110 checks (103 built in, 7 shipped as templates)
+- 125 tests passing, 110 checks (103 built in, 7 shipped as templates)
 - See the report before installing anything: https://mirsad-demo-279331076.deed.page/
 
 ![A Mirsad report](docs/report.png)
+
+## Known CVEs for the components it finds
+
+When a scan reads a version (nginx 1.18.0, jQuery 3.4.0, WordPress 6.4), Mirsad asks the official NVD
+database what it holds for that exact product and version, and the report gains a section listing each
+CVE with its CVSS score, the component and version, the official advisory link, and the fix step.
+
+- **NVD API 2.0, no key needed.** The free limit is 5 requests per 30 seconds, so queries are spaced,
+  capped per scan, and duplicates are answered from memory.
+- **A local cache** (`~/.cache/mirsad/nvd-products.json`) keeps every answer for seven days. A scan reads
+  the cache first; if NVD is down or rate limiting, the last answer is used and the report says which date
+  it came from. A component with no cached answer is reported as "no data", never as clean.
+- **Only the product and version leave the machine.** The target, the host name and anything about the
+  site are never sent.
+- `--no-cve-live` turns the lookup off; `--cve-max-queries N` lowers the cap.
 
 ## The problem it solves
 

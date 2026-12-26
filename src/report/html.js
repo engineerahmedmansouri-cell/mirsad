@@ -118,6 +118,44 @@ function sevLabel(severity) {
   return SEVERITY_AR[severity] || severity;
 }
 
+
+/**
+ * الثغرات المعروفة في المكونات، من قاعدة NVD الرسمية.
+ * القسم ده منفصل عن النتائج لأن مصدره قاعدة بيانات خارجية مش فحص على الموقع.
+ * @param {any} cveLive
+ * @returns {string}
+ */
+function renderCveLive(cveLive) {
+  if (!cveLive || !cveLive.items || !cveLive.items.length) return '';
+
+  const meta = cveLive.meta || {};
+  const sourceLine =
+    meta.source === 'live'
+      ? 'البيانات اتقرأت من قاعدة NVD الرسمية أثناء الفحص.'
+      : meta.source === 'cache'
+        ? 'البيانات من كاش محلي بتاريخ ' + (meta.cacheDate || 'غير معروف') + (meta.stale ? ' (آخر تحديث ناجح).' : '.')
+        : 'قاعدة NVD مش متاحة، والقسم ده فاضي عن قصد بدل ما نخمّن.';
+
+  const rows = [];
+  for (const component of cveLive.items) {
+    for (const cve of component.cves || []) {
+      const link = (cve.references || [])[0];
+      rows.push('<tr><td dir="ltr"><b>' + safe(cve.id) + '</b></td>' +
+        '<td>' + (cve.score === null ? '—' : safe(String(cve.score))) + '<br><span class="sev ' + safe(cve.severity) + '">' + safe(sevLabel(cve.severity)) + '</span></td>' +
+        '<td dir="auto">' + safe(component.label) + ' <span dir="ltr">' + safe(component.version) + '</span></td>' +
+        '<td dir="ltr">' + (link ? '<a href="' + escapeHtml(safeHref(link)) + '" rel="noopener noreferrer">' + safe(link) + '</a>' : '—') + '</td>' +
+        '<td dir="auto">حدّث ' + safe(component.label) + ' لآخر إصدار مدعوم، وبعدها أعد التشغيل واتأكد من الإصدار.</td></tr>');
+    }
+  }
+
+  if (!rows.length) return '';
+
+  return '<h2 class="section">ثغرات معروفة في المكونات (' + rows.length + ')</h2>' +
+    '<div class="notes"><p>' + safe(sourceLine) + ' المصدر: NVD (NIST). المطابقة بالإصدار اللي الموقع بيعلنه، مش بالتخمين، فالمكوّن اللي بيخفي إصداره مش بيظهر هنا.</p></div>' +
+    '<table class="cve-table"><thead><tr><th>CVE</th><th>CVSS</th><th>المكوّن</th><th>المصدر الرسمي</th><th>التصليح</th></tr></thead><tbody>' +
+    rows.join('') + '</tbody></table>';
+}
+
 /**
  * @param {any} result
  * @param {{generatedAt?: Date}} [options]
@@ -149,7 +187,11 @@ export function renderHtmlReport(result, options = {}) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>تقرير مِرصاد — ${safe(host)}</title>
-<style>${STYLES}</style>
+<style>${STYLES}  .cve-table { width: 100%; border-collapse: collapse; margin: 8px 0 18px; font-size: 13px; }
+  .cve-table th, .cve-table td { border: 1px solid #2a2f36; padding: 6px 8px; text-align: right; vertical-align: top; }
+  .cve-table th { background: #1b2027; font-weight: 600; }
+  .cve-table a { word-break: break-all; }
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -174,6 +216,8 @@ export function renderHtmlReport(result, options = {}) {
 
 <h2 class="section">ملاحظات الفحص</h2>
 <div class="notes">${notesHtml}</div>
+
+${renderCveLive(result.cveLive)}
 
 <h2 class="section">النتائج (${result.findings.length})</h2>
 ${findingsHtml}

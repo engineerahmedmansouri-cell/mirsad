@@ -309,6 +309,8 @@ export async function run(argv, streams = {}) {
       probePorts: parsed.options.ports,
       discover: parsed.options.discovery,
       crawl: parsed.options.crawl,
+      cveLive: parsed.options.cveLive,
+      cveMaxQueries: parsed.options.cveMaxQueries,
       related: parsed.options.related
         ? { enabled: true, scan: parsed.options.relatedScan, maxHosts: parsed.options.relatedMax }
         : null,
