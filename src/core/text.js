@@ -33,6 +33,19 @@ const DANGEROUS_CHARS =
  * @param {unknown} value
  * @returns {string}
  */
+export function safeHref(value) {
+  // المراجع بتيجي من الموقع اللي بيتفحص، فمينفعش رابط منها يتحول لكود.
+  // http و https بس، وأي حاجة تانية بتترجع # بدل ما تبقى قابلة للضغط.
+  const raw = String(value ?? '').trim();
+  try {
+    const url = new URL(raw);
+    if (url.protocol === 'http:' || url.protocol === 'https:') return raw;
+  } catch {
+    return '#';
+  }
+  return '#';
+}
+
 export function cleanText(value) {
   if (value === null || value === undefined) return '';
   return String(value).replace(DANGEROUS_CHARS, '').replace(/\r\n?/g, '\n');

@@ -2,7 +2,7 @@
 // JavaScript at all. A report you can email to a client cannot be allowed to
 // run code, so it does not contain any.
 
-import { escapeHtml, oneLine, truncate } from '../core/text.js';
+import { escapeHtml, oneLine, safeHref, truncate } from '../core/text.js';
 import { SEVERITY_AR, SEVERITIES } from '../core/severity.js';
 import { CATEGORIES, FIX_STACKS } from '../content/index.js';
 import { VERSION } from '../version.js';
@@ -223,7 +223,7 @@ function renderFinding(finding) {
 
   const refs = finding.references?.length
     ? '<div class="refs">مراجع: ' +
-      finding.references.map((url) => '<a href="' + escapeHtml(url) + '" rel="noopener noreferrer">' + escapeHtml(url) + '</a>').join(' ') +
+      finding.references.map((url) => '<a href="' + escapeHtml(safeHref(url)) + '" rel="noopener noreferrer">' + escapeHtml(url) + '</a>').join(' ') +
       '</div>'
     : '';
 
