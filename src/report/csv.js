@@ -10,8 +10,11 @@ const COLUMNS = ['id', 'severity', 'category', 'title', 'evidence', 'risk', 'ver
  */
 function cell(value) {
   const text = String(value ?? '').replace(/\r?\n/g, ' ');
-  if (/[",]/.test(text)) return '"' + text.replace(/"/g, '""') + '"';
-  return text;
+  // Evidence comes from the page being scanned, and a spreadsheet runs a cell
+  // that starts with = + - @ as a formula. Prefixing a quote keeps it text.
+  const guarded = /^[=+\-@\t\r]/.test(text) ? "'" + text : text;
+  if (/[",]/.test(guarded)) return '"' + guarded.replace(/"/g, '""') + '"';
+  return guarded;
 }
 
 /**

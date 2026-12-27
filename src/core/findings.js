@@ -40,7 +40,9 @@ import { normalizeSeverity } from './severity.js';
  * @returns {RawFinding}
  */
 export function finding(id, evidence = '', params = {}, severity = undefined) {
-  return { id, evidence: truncate(evidence, 240), params, severity };
+  // الإيڤيدنس بييجي من الموقع اللي بيتفحص، فبيتحط هنا مرة واحدة: بنشيل حروف
+  // التحكم (ANSI في التيرمنال) وحروف الاتجاه (تقلب ترتيب القراءة في التقرير).
+  return { id, evidence: truncate(cleanText(evidence), 240), params, severity };
 }
 
 /**
@@ -73,7 +75,7 @@ export function materialize(raw, catalog) {
       title: raw.id,
       severity: normalizeSeverity(raw.severity),
       category: 'other',
-      evidence: raw.evidence || '',
+      evidence: cleanText(raw.evidence || ''),
       explain: 'لا يوجد شرح مسجل لهذا الفحص في الكتالوج. هذا خطأ في الأداة نفسها وليس في الموقع.',
       risk: '',
       fix: {},
@@ -93,7 +95,7 @@ export function materialize(raw, catalog) {
     title: fill(entry.title, raw.params),
     severity: normalizeSeverity(raw.severity || entry.severity),
     category: entry.category || 'other',
-    evidence: raw.evidence || '',
+    evidence: cleanText(raw.evidence || ''),
     explain: fill(entry.explain, raw.params),
     risk: fill(entry.risk, raw.params),
     fix,
