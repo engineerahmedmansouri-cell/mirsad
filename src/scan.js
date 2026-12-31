@@ -129,6 +129,8 @@ function groupEnabled(id, only, skip) {
  * @property {number} [maxScripts]
  * @property {(message: string) => void} [onProgress]
  * @property {typeof fetch} [fetchImpl]
+ * @property {string} [cveCachePath] NVD product cache to read and write, instead of ~/.cache/mirsad
+ * @property {number} [cveCacheTtlMs] how long a cached NVD answer counts as fresh
  */
 
 /**
@@ -150,6 +152,8 @@ export async function scan(input, options = {}) {
     cve = true,
     cveLive = true,
     cveMaxQueries = 8,
+    cveCachePath = null,
+    cveCacheTtlMs = null,
     crawl = true,
     related = null,
     maxCrawlPages = 10,
@@ -681,7 +685,9 @@ export async function scan(input, options = {}) {
       try {
         cveLiveReport = await lookupComponents(detectedTech, {
           fetchImpl,
-          maxQueries: cveMaxQueries
+          maxQueries: cveMaxQueries,
+          ...(cveCachePath ? { cachePath: cveCachePath } : {}),
+          ...(cveCacheTtlMs ? { ttlMs: cveCacheTtlMs } : {})
         });
         const meta = cveLiveReport.meta;
         const found = cveLiveReport.vulnerable.length;
