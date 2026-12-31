@@ -4,9 +4,9 @@ export const demoReport = {
     "target": "https://shop.example/",
     "host": "shop.example",
     "finalUrl": "https://shop.example/",
-    "startedAt": "2026-12-16T15:55:05.193Z",
-    "finishedAt": "2026-12-16T15:55:17.292Z",
-    "durationMs": 12099,
+    "startedAt": "2026-12-31T10:50:42.415Z",
+    "finishedAt": "2026-12-31T10:50:54.519Z",
+    "durationMs": 12104,
     "requests": 260,
     "failedRequests": 0,
     "requestsPerSecond": 20,
@@ -274,6 +274,7 @@ export const demoReport = {
   "notes": [
     "فحص المسارات: 219 طلب من قايمة 222 مسار، و3 مسار موجود.",
     "مكتبة CVE: 15 مدخل مفحوص مقابل 1 تقنية بإصدار مقروء. اتطابق 2 ثغرة.",
+    "NVD: 1 مكوّن بإصدار مقروء، 1 منهم ليهم ثغرات معروفة. البيانات من كاش محلي بتاريخ 2026-12-31T10:28:38.902Z.",
     "الزحف: 3 صفحة، 1 فورم، 4 رابط. الخريطة دي أسئلة للمراجعة اليدوية، مش نتائج."
   ],
   "logic": {
@@ -382,6 +383,171 @@ export const demoReport = {
       "evidence": "https://shop.example/assets/jquery-3.4.1.min.js"
     }
   ],
+  "cveLive": {
+    "items": [
+      {
+        "key": "jquery@3.4.1",
+        "technology": "jquery",
+        "label": "jQuery",
+        "version": "3.4.1",
+        "cves": [
+          {
+            "id": "CVE-2016-10707",
+            "score": 7.5,
+            "severity": "high",
+            "published": "2018-01-18T23:29:00.400",
+            "summary": "jQuery 3.0.0-rc.1 is vulnerable to Denial of Service (DoS) due to removing a logic that lowercased attribute names. Any attribute getter using a mixed-cased name for boolean attributes goes into an infinite recursion, exceeding the stack call limit.",
+            "references": [
+              "https://github.com/jquery/jquery/issues/3133",
+              "https://github.com/jquery/jquery/pull/3134",
+              "https://snyk.io/vuln/npm:jquery:20160529",
+              "https://github.com/jquery/jquery/issues/3133"
+            ]
+          },
+          {
+            "id": "CVE-2014-6071",
+            "score": 6.1,
+            "severity": "medium",
+            "published": "2018-01-16T19:29:00.370",
+            "summary": "jQuery 1.4.2 allows remote attackers to conduct cross-site scripting (XSS) attacks via vectors related to use of the text method inside after.",
+            "references": [
+              "http://seclists.org/fulldisclosure/2014/Sep/10",
+              "https://bugzilla.redhat.com/show_bug.cgi?id=1136683",
+              "https://help.ecostruxureit.com/display/public/UADCE725/Security+fixes+in+StruxureWare+Data+Center+Expert+v7.6.0",
+              "http://seclists.org/fulldisclosure/2014/Sep/10"
+            ]
+          },
+          {
+            "id": "CVE-2018-18405",
+            "score": 6.1,
+            "severity": "medium",
+            "published": "2020-04-22T18:15:10.990",
+            "summary": "jQuery v2.2.2 allows XSS via a crafted onerror attribute of an IMG element. NOTE: this vulnerability has been reported to be spam entry",
+            "references": [
+              "https://gist.github.com/CyberSecurityUP/26c5b032897630fe8407da4a8ef216d4",
+              "https://gitter.im/jquery/jquery?at=5ea844a05cd4fe50a3d7ddc9",
+              "https://lists.fedoraproject.org/archives/list/package-announce%40lists.fedoraproject.org/message/VOE7P7APPRQKD4FGNHBKJPDY6FFCOH3W/",
+              "https://twitter.com/DanielRufde/status/1255185961866145792"
+            ]
+          },
+          {
+            "id": "CVE-2007-2379",
+            "score": 5,
+            "severity": "medium",
+            "published": "2007-04-30T23:19:00.000",
+            "summary": "The jQuery framework exchanges data using JavaScript Object Notation (JSON) without an associated protection scheme, which allows remote attackers to obtain the data via a web page that retrieves the data through a URL in the SRC attribute of a SCRIPT element and captures the data using other JavaScript code, aka \"JavaScript Hijacking.\"",
+            "references": [
+              "http://osvdb.org/43320",
+              "http://www.fortifysoftware.com/servlet/downloads/public/JavaScript_Hijacking.pdf",
+              "https://security.netapp.com/advisory/ntap-20190416-0007/",
+              "http://osvdb.org/43320"
+            ]
+          },
+          {
+            "id": "CVE-2011-4969",
+            "score": 4.3,
+            "severity": "medium",
+            "published": "2013-03-08T22:55:01.050",
+            "summary": "Cross-site scripting (XSS) vulnerability in jQuery before 1.6.3, when using location.hash to select elements, allows remote attackers to inject arbitrary web script or HTML via a crafted tag.",
+            "references": [
+              "http://blog.jquery.com/2011/09/01/jquery-1-6-3-released/",
+              "http://blog.mindedsecurity.com/2011/07/jquery-is-sink.html",
+              "http://bugs.jquery.com/ticket/9521",
+              "http://www.openwall.com/lists/oss-security/2013/01/31/3"
+            ]
+          }
+        ],
+        "source": "cache",
+        "fetchedAt": "2026-12-31T10:28:38.902Z"
+      }
+    ],
+    "vulnerable": [
+      {
+        "key": "jquery@3.4.1",
+        "technology": "jquery",
+        "label": "jQuery",
+        "version": "3.4.1",
+        "cves": [
+          {
+            "id": "CVE-2016-10707",
+            "score": 7.5,
+            "severity": "high",
+            "published": "2018-01-18T23:29:00.400",
+            "summary": "jQuery 3.0.0-rc.1 is vulnerable to Denial of Service (DoS) due to removing a logic that lowercased attribute names. Any attribute getter using a mixed-cased name for boolean attributes goes into an infinite recursion, exceeding the stack call limit.",
+            "references": [
+              "https://github.com/jquery/jquery/issues/3133",
+              "https://github.com/jquery/jquery/pull/3134",
+              "https://snyk.io/vuln/npm:jquery:20160529",
+              "https://github.com/jquery/jquery/issues/3133"
+            ]
+          },
+          {
+            "id": "CVE-2014-6071",
+            "score": 6.1,
+            "severity": "medium",
+            "published": "2018-01-16T19:29:00.370",
+            "summary": "jQuery 1.4.2 allows remote attackers to conduct cross-site scripting (XSS) attacks via vectors related to use of the text method inside after.",
+            "references": [
+              "http://seclists.org/fulldisclosure/2014/Sep/10",
+              "https://bugzilla.redhat.com/show_bug.cgi?id=1136683",
+              "https://help.ecostruxureit.com/display/public/UADCE725/Security+fixes+in+StruxureWare+Data+Center+Expert+v7.6.0",
+              "http://seclists.org/fulldisclosure/2014/Sep/10"
+            ]
+          },
+          {
+            "id": "CVE-2018-18405",
+            "score": 6.1,
+            "severity": "medium",
+            "published": "2020-04-22T18:15:10.990",
+            "summary": "jQuery v2.2.2 allows XSS via a crafted onerror attribute of an IMG element. NOTE: this vulnerability has been reported to be spam entry",
+            "references": [
+              "https://gist.github.com/CyberSecurityUP/26c5b032897630fe8407da4a8ef216d4",
+              "https://gitter.im/jquery/jquery?at=5ea844a05cd4fe50a3d7ddc9",
+              "https://lists.fedoraproject.org/archives/list/package-announce%40lists.fedoraproject.org/message/VOE7P7APPRQKD4FGNHBKJPDY6FFCOH3W/",
+              "https://twitter.com/DanielRufde/status/1255185961866145792"
+            ]
+          },
+          {
+            "id": "CVE-2007-2379",
+            "score": 5,
+            "severity": "medium",
+            "published": "2007-04-30T23:19:00.000",
+            "summary": "The jQuery framework exchanges data using JavaScript Object Notation (JSON) without an associated protection scheme, which allows remote attackers to obtain the data via a web page that retrieves the data through a URL in the SRC attribute of a SCRIPT element and captures the data using other JavaScript code, aka \"JavaScript Hijacking.\"",
+            "references": [
+              "http://osvdb.org/43320",
+              "http://www.fortifysoftware.com/servlet/downloads/public/JavaScript_Hijacking.pdf",
+              "https://security.netapp.com/advisory/ntap-20190416-0007/",
+              "http://osvdb.org/43320"
+            ]
+          },
+          {
+            "id": "CVE-2011-4969",
+            "score": 4.3,
+            "severity": "medium",
+            "published": "2013-03-08T22:55:01.050",
+            "summary": "Cross-site scripting (XSS) vulnerability in jQuery before 1.6.3, when using location.hash to select elements, allows remote attackers to inject arbitrary web script or HTML via a crafted tag.",
+            "references": [
+              "http://blog.jquery.com/2011/09/01/jquery-1-6-3-released/",
+              "http://blog.mindedsecurity.com/2011/07/jquery-is-sink.html",
+              "http://bugs.jquery.com/ticket/9521",
+              "http://www.openwall.com/lists/oss-security/2013/01/31/3"
+            ]
+          }
+        ],
+        "source": "cache",
+        "fetchedAt": "2026-12-31T10:28:38.902Z"
+      }
+    ],
+    "meta": {
+      "source": "cache",
+      "cacheDate": "2026-12-31T10:28:38.902Z",
+      "stale": false,
+      "queries": 0,
+      "failed": 0,
+      "skipped": 0,
+      "checked": 1
+    }
+  },
   "robots": {
     "fetched": true,
     "error": null,
