@@ -8,7 +8,7 @@
 [![ci](https://github.com/engineerahmedmansouri-cell/mirsad/actions/workflows/ci.yml/badge.svg)](https://github.com/engineerahmedmansouri-cell/mirsad/actions/workflows/ci.yml)
 
 - النسخة: 1.4.0 — الترخيص: MIT — مفيش أي مكتبة خارجية — Node 20 أو أحدث
-- 125 اختبار بيعدّوا، و110 فحص (103 مدمج + 7 قوالب)
+- 130 اختبار بيعدّوا، و110 فحص (103 مدمج + 7 قوالب)
 
 **[English version below ↓](#english)**
 
