@@ -5,7 +5,7 @@
 [![ci](https://github.com/engineerahmedmansouri-cell/mirsad/actions/workflows/ci.yml/badge.svg)](https://github.com/engineerahmedmansouri-cell/mirsad/actions/workflows/ci.yml)
 
 - Version 1.4.0, MIT licensed, zero dependencies, Node 20 or newer
-- 125 tests passing, 110 checks (103 built in, 7 shipped as templates)
+- 130 tests passing, 110 checks (103 built in, 7 shipped as templates)
 - See the report before installing anything: https://mirsad-demo-279331076.deed.page/
 
 ![A Mirsad report](docs/report.png)
