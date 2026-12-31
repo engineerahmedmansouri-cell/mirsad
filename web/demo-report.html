@@ -89,6 +89,10 @@ table.map td[dir="ltr"] { font-family: ui-monospace, "Cascadia Mono", Consolas, 
   .finding { break-inside: avoid; }
   pre { background: #f2f3f5; color: #10161c; border: 1px solid #ccc; }
 }
+  .cve-table { width: 100%; border-collapse: collapse; margin: 8px 0 18px; font-size: 13px; }
+  .cve-table th, .cve-table td { border: 1px solid #2a2f36; padding: 6px 8px; text-align: right; vertical-align: top; }
+  .cve-table th { background: #1b2027; font-weight: 600; }
+  .cve-table a { word-break: break-all; }
 </style>
 </head>
 <body>
@@ -100,7 +104,7 @@ table.map td[dir="ltr"] { font-family: ui-monospace, "Cascadia Mono", Consolas, 
   </div>
   <p class="target">الموقع: <span class="url">https://shop.example/</span></p>
   <div class="meta">
-    تاريخ الفحص: ١٦/١٢/٢٠٢٦، ٥:٥٥:١٧ م —
+    تاريخ الفحص: ٣١/١٢/٢٠٢٦، ١٢:٥٠:٥٤ م —
     المدة: 12 ثانية —
     عدد الطلبات: 260
   </div>
@@ -111,7 +115,9 @@ table.map td[dir="ltr"] { font-family: ui-monospace, "Cascadia Mono", Consolas, 
 </header>
 
 <h2 class="section">ملاحظات الفحص</h2>
-<div class="notes"><ul><li>فحص المسارات: 219 طلب من قايمة 222 مسار، و3 مسار موجود.</li><li>مكتبة CVE: 15 مدخل مفحوص مقابل 1 تقنية بإصدار مقروء. اتطابق 2 ثغرة.</li><li>الزحف: 3 صفحة، 1 فورم، 4 رابط. الخريطة دي أسئلة للمراجعة اليدوية، مش نتائج.</li></ul></div>
+<div class="notes"><ul><li>فحص المسارات: 219 طلب من قايمة 222 مسار، و3 مسار موجود.</li><li>مكتبة CVE: 15 مدخل مفحوص مقابل 1 تقنية بإصدار مقروء. اتطابق 2 ثغرة.</li><li>NVD: 1 مكوّن بإصدار مقروء، 1 منهم ليهم ثغرات معروفة. البيانات من كاش محلي بتاريخ 2026-12-31T10:28:38.902Z.</li><li>الزحف: 3 صفحة، 1 فورم، 4 رابط. الخريطة دي أسئلة للمراجعة اليدوية، مش نتائج.</li></ul></div>
+
+<h2 class="section">ثغرات معروفة في المكونات (5)</h2><div class="notes"><p>البيانات من كاش محلي بتاريخ 2026-12-31T10:28:38.902Z. المصدر: NVD (NIST). المطابقة بالإصدار اللي الموقع بيعلنه، مش بالتخمين، فالمكوّن اللي بيخفي إصداره مش بيظهر هنا.</p></div><table class="cve-table"><thead><tr><th>CVE</th><th>CVSS</th><th>المكوّن</th><th>المصدر الرسمي</th><th>التصليح</th></tr></thead><tbody><tr><td dir="ltr"><b>CVE-2016-10707</b></td><td>7.5<br><span class="sev high">عالي</span></td><td dir="auto">jQuery <span dir="ltr">3.4.1</span></td><td dir="ltr"><a href="https://github.com/jquery/jquery/issues/3133" rel="noopener noreferrer">https://github.com/jquery/jquery/issues/3133</a></td><td dir="auto">حدّث jQuery لآخر إصدار مدعوم، وبعدها أعد التشغيل واتأكد من الإصدار.</td></tr><tr><td dir="ltr"><b>CVE-2014-6071</b></td><td>6.1<br><span class="sev medium">متوسط</span></td><td dir="auto">jQuery <span dir="ltr">3.4.1</span></td><td dir="ltr"><a href="http://seclists.org/fulldisclosure/2014/Sep/10" rel="noopener noreferrer">http://seclists.org/fulldisclosure/2014/Sep/10</a></td><td dir="auto">حدّث jQuery لآخر إصدار مدعوم، وبعدها أعد التشغيل واتأكد من الإصدار.</td></tr><tr><td dir="ltr"><b>CVE-2018-18405</b></td><td>6.1<br><span class="sev medium">متوسط</span></td><td dir="auto">jQuery <span dir="ltr">3.4.1</span></td><td dir="ltr"><a href="https://gist.github.com/CyberSecurityUP/26c5b032897630fe8407da4a8ef216d4" rel="noopener noreferrer">https://gist.github.com/CyberSecurityUP/26c5b032897630fe8407da4a8ef216d4</a></td><td dir="auto">حدّث jQuery لآخر إصدار مدعوم، وبعدها أعد التشغيل واتأكد من الإصدار.</td></tr><tr><td dir="ltr"><b>CVE-2007-2379</b></td><td>5<br><span class="sev medium">متوسط</span></td><td dir="auto">jQuery <span dir="ltr">3.4.1</span></td><td dir="ltr"><a href="http://osvdb.org/43320" rel="noopener noreferrer">http://osvdb.org/43320</a></td><td dir="auto">حدّث jQuery لآخر إصدار مدعوم، وبعدها أعد التشغيل واتأكد من الإصدار.</td></tr><tr><td dir="ltr"><b>CVE-2011-4969</b></td><td>4.3<br><span class="sev medium">متوسط</span></td><td dir="auto">jQuery <span dir="ltr">3.4.1</span></td><td dir="ltr"><a href="http://blog.jquery.com/2011/09/01/jquery-1-6-3-released/" rel="noopener noreferrer">http://blog.jquery.com/2011/09/01/jquery-1-6-3-released/</a></td><td dir="auto">حدّث jQuery لآخر إصدار مدعوم، وبعدها أعد التشغيل واتأكد من الإصدار.</td></tr></tbody></table>
 
 <h2 class="section">النتائج (13)</h2>
 <article class="finding">
