@@ -79,8 +79,16 @@ const target = 'http://127.0.0.1:' + address.port + '/';
 
 console.log('بنجهّز التقرير من الموقع التجريبي على ' + target);
 
+// The demo must be the same file on a laptop and on a CI runner: no network, no
+// cache that moves under it. The recorded NVD answer for the fixture's jQuery is
+// committed, and it is never re-fetched, so the report shows the same five CVEs
+// every time.
+const NVD_FIXTURE = join(ROOT, 'fixtures/demo-nvd-products.json');
+
 const result = await scan(target, {
   allowPrivate: true,
+  cveCachePath: NVD_FIXTURE,
+  cveCacheTtlMs: Infinity,
   timeoutMs: 8000,
   requestsPerSecond: 20,
   concurrency: 4,
@@ -118,6 +126,9 @@ function relabel(value) {
 }
 
 const demo = relabel(result);
+// The cache path is local implementation detail. Keeping it in the generated
+// report would make the CI check depend on the runner's checkout directory.
+if (demo.cveLive?.meta) delete demo.cveLive.meta.cachePath;
 demo.meta.host = host;
 demo.notes = demo.notes.filter((note) => !note.includes('المنافذ'));
 
