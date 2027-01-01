@@ -7,7 +7,7 @@
 
 [![ci](https://github.com/engineerahmedmansouri-cell/mirsad/actions/workflows/ci.yml/badge.svg)](https://github.com/engineerahmedmansouri-cell/mirsad/actions/workflows/ci.yml)
 
-- النسخة: 1.4.0 — الترخيص: MIT — مفيش أي مكتبة خارجية — Node 20 أو أحدث
+- النسخة: 1.4.0 — الترخيص: [ISNAD-1.0](https://github.com/engineerahmedmansouri-cell/isnad-license) — مفيش أي مكتبة خارجية — Node 20 أو أحدث
 - 130 اختبار بيعدّوا، و110 فحص (103 مدمج + 7 قوالب)
 
 **[English version below ↓](#english)**
@@ -269,6 +269,6 @@ node bin/mirsad.js scan https://my-site.com --active --authorized-for my-site.co
 
 اقرا `CONTRIBUTING.md`. للثغرات في الأداة نفسها: `SECURITY.md`.
 
-الترخيص MIT — شوف `LICENSE`. استخدمها، عدّلها، ووزّعها، بس من غير ضمان.
+الترخيص [ISNAD-1.0](https://github.com/engineerahmedmansouri-cell/isnad-license) — شوف `LICENSE`. استخدمها، عدّلها، ووزّعها، بس من غير ضمان.
 
 ---

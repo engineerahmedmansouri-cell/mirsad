@@ -3,7 +3,7 @@
   "version": "1.4.0",
   "description": "Read-only web security auditor. Every finding explained in Arabic, with the exact fix for your stack.",
   "type": "module",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "author": "Ahmed Karam Abdel-Fadil Al Mansouri",
   "homepage": "https://github.com/engineerahmedmansouri-cell/mirsad#readme",
   "repository": {

@@ -1,10 +1,10 @@
 # Mirsad
 
-**An open-source web security auditor that writes the report in Arabic.** Every finding says what it means in plain Arabic, what the real risk is, the exact fix for your stack, and one step to prove the fix worked.
+**A source-available web security auditor that writes the report in Arabic.** Every finding says what it means in plain Arabic, what the real risk is, the exact fix for your stack, and one step to prove the fix worked.
 
 [![ci](https://github.com/engineerahmedmansouri-cell/mirsad/actions/workflows/ci.yml/badge.svg)](https://github.com/engineerahmedmansouri-cell/mirsad/actions/workflows/ci.yml)
 
-- Version 1.4.0, MIT licensed, zero dependencies, Node 20 or newer
+- Version 1.4.0, [ISNAD-1.0 licensed](https://github.com/engineerahmedmansouri-cell/isnad-license), zero dependencies, Node 20 or newer
 - 130 tests passing, 110 checks (103 built in, 7 shipped as templates)
 - See the report before installing anything: https://mirsad-demo-279331076.deed.page/
 
@@ -166,7 +166,7 @@ Run it against sites you own or have written permission to test. The tool prints
 
 Read `CONTRIBUTING.md`. For vulnerabilities in Mirsad itself, read `SECURITY.md`.
 
-MIT licensed. Use it, change it, ship it, no warranty.
+[ISNAD-1.0 licensed](https://github.com/engineerahmedmansouri-cell/isnad-license). Use it, change it, ship it, no warranty.
 
 ---
 
